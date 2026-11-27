@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SWV - Street Workout Vietnam | Dụng Cụ & Giáo Án Tập Luyện</title>
+  
+  <!-- Google Fonts: Anton (Title) & Roboto (Body/UI) theo đúng Quy chuẩn SWV -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            swv: {
+              black: '#000000',
+              surface: '#141414',
+              card: '#1A1A1A',
+              border: '#2A2A2A',
+              primary: '#fb4403',   /* Secondary brand color - Main CTA */
+              support: '#f66c26',   /* Support brand color - Hover / Active / Tags */
+              text: '#ffffff',
+              muted: '#A3A3A3'
+            }
+          },
+          fontFamily: {
+            anton: ['Anton', 'sans-serif'],
+            roboto: ['Roboto', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Thiết lập nền tảng & thanh cuộn tinh gọn chuẩn Mobile App */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #080808;
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-title {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Ẩn scrollbar ngang nhưng vẫn cuộn mượt */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Thanh cuộn dọc mảnh cho nội dung */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A2A;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fb4403;
+    }
+
+    /* Hiệu ứng chuyển màn hình & Bottom Sheet */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 68, 3, 0.45); }
+      50% { box-shadow: 0 0 18px 2px rgba(251, 68, 3, 0.25); }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .cta-glow {
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    /* Animation minh họa động tác tập luyện trong Video Demo Player */
+    @keyframes pushupMotion {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(14px) rotate(3deg); }
+    }
+    @keyframes holdBalance {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+    .anim-pushup {
+      animation: pushupMotion 2.4s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .anim-hold {
+      animation: holdBalance 3s ease-in-out infinite;
+      transform-origin: center center;
+    }
+    .paused-anim {
+      animation-play-state: paused !important;
+    }
+      input, select, textarea { font-size: 16px !important; }
+    select option { background: #000; color: #fff; }
+    nav.fixed { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+    #main-content { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#070707]">
+
+  <!-- Khung App chính (Mobile-first 100% width trên điện thoại, căn giữa chuẩn khung App trên Desktop) -->
+  <div id="app-shell" class="w-full max-w-[460px] min-h-screen bg-swv-black text-swv-text relative flex flex-col border-x border-swv-border shadow-2xl">
+
+    <!-- ==================== 1. STICKY HEADER ==================== -->
+    <header id="main-header" class="sticky top-0 z-30 bg-swv-black/95 backdrop-blur-md border-b border-swv-border px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between mb-2.5">
+        <!-- Brand Logo SWV -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-2 text-left group focus:outline-none">
+          <div class="flex items-center">
+            <span class="font-title text-2xl tracking-wider text-white group-hover:text-swv-support transition-colors">SWV</span>
+            <!-- Icon tạ / xà cách điệu cam -->
+            <svg class="w-6 h-6 ml-1 text-swv-primary" viewBox="0 0 32 24" fill="none">
+              <rect x="2" y="5" width="3" height="14" rx="1" fill="currentColor"/>
+              <rect x="6" y="3" width="3" height="18" rx="1" fill="#f66c26"/>
+              <rect x="9" y="10.5" width="14" height="3" fill="currentColor"/>
+              <rect x="23" y="3" width="3" height="18" rx="1" fill="#f66c26"/>
+              <rect x="27" y="5" width="3" height="14" rx="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="border-l border-swv-border pl-2">
+            <p class="text-[9px] font-bold tracking-widest text-swv-muted uppercase leading-none">Street Workout</p>
+            <p class="text-[9px] font-bold tracking-widest text-swv-primary uppercase leading-tight">Vietnam Store</p>
+          </div>
+        </button>
+
+        <!-- Action Icons: Hướng dẫn / Thông báo & Giỏ hàng -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('workouts')" title="Thư viện bài tập" class="relative p-2 rounded-lg bg-swv-surface border border-swv-border hover:border-swv-support text-white transition-colors">
+            <svg class="w-5 h-5 text-swv-support" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+
+          <button onclick="navigateTo('cart')" title="Giỏ hàng" class="relative p-2 rounded-lg bg-swv-surface border border-swv-border hover:border-swv-support text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span id="header-cart-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-swv-primary text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh Tìm kiếm dụng cụ & bài tập (Live Search Trigger) -->
+      <div class="relative">
+        <input 
+          id="global-search-input"
+          type="text" 
+          placeholder="Tìm kiếm dụng cụ & bài tập tập luyện..." 
+          oninput="handleGlobalSearch(this.value)"
+          onfocus="handleSearchFocus(true)"
+          class="w-full bg-swv-surface text-white placeholder-swv-muted text-xs rounded-lg pl-9 pr-8 py-2.5 border border-swv-border focus:outline-none focus:border-swv-primary transition-colors"
+        />
+        <svg class="w-4 h-4 text-swv-muted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <button id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-swv-muted hover:text-white p-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <!-- Dropdown gợi ý tìm kiếm nhanh (Search Overlay) -->
+        <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-swv-surface border border-swv-border rounded-xl shadow-2xl z-50 overflow-hidden animate-fade-in">
+          <div id="search-dropdown-content" class="p-3 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. MAIN CONTENT CONTAINER ==================== -->
+    <main id="main-content" class="flex-1 pb-24 overflow-y-auto">
+      <!-- Nội dung các màn hình sẽ được render động bằng JavaScript -->
+    </main>
+
+    <!-- ==================== 3. MINI-CART TOAST BAR (SCREEN 4 POPUP) ==================== -->
+    <div id="mini-cart-toast" class="hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[436px] z-40 animate-slide-up">
+      <div class="bg-[#181818] border border-swv-primary/80 rounded-xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-swv-primary/20 border border-swv-primary flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-swv-primary" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div>
+              <p id="toast-item-title" class="text-xs font-bold text-white leading-tight">Đã thêm vào giỏ: Parallettes Gỗ Sồi</p>
+              <p id="toast-bonus-text" class="text-[11px] text-swv-support font-medium mt-0.5 flex items-center gap-1">
+                <span>🎁 + Tặng kèm: Giáo án tập luyện 4 tuần</span>
+              </p>
+            </div>
+          </div>
+          <button onclick="hideMiniCartToast()" class="text-swv-muted hover:text-white p-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-swv-border">
+          <span id="toast-cart-total" class="text-xs text-swv-muted">Tạm tính: <strong class="text-white">580.000đ</strong></span>
+          <button onclick="hideMiniCartToast(); navigateTo('cart')" class="px-3.5 py-1.5 rounded-lg bg-swv-primary hover:bg-swv-support text-white text-xs font-bold transition-colors">
+            Xem giỏ hàng ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. MODAL / BOTTOM SHEET CONTAINER (3A & FILTER) ==================== -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event)">
+      <div id="modal-panel" class="w-full max-w-[460px] max-h-[90vh] bg-swv-surface border-t sm:border border-swv-border rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col animate-slide-up shadow-2xl">
+        <!-- Nội dung Modal (Chi tiết sản phẩm 3A hoặc Bộ lọc nâng cao) -->
+      </div>
+    </div>
+
+    <!-- ==================== 5. BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-30 bg-swv-black/95 backdrop-blur-md border-t border-swv-border px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1 items-center">
+        <!-- Tab 1: Trang chủ -->
+        <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-swv-primary transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="text-[10px] font-bold">Trang chủ</span>
+        </button>
+
+        <!-- Tab 2: Cửa hàng -->
+        <button onclick="navigateTo('store')" data-nav="store" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-swv-muted hover:text-white transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span class="text-[10px] font-medium">Cửa hàng</span>
+        </button>
+
+        <!-- Tab 3: Bài tập (Workout Library) -->
+        <button onclick="navigateTo('workouts')" data-nav="workouts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-swv-muted hover:text-white transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          <span class="text-[10px] font-medium">Bài tập</span>
+        </button>
+
+        <!-- Tab 4: Đơn hàng / Giỏ hàng -->
+        <button onclick="navigateTo('cart')" data-nav="cart" class="nav-btn relative flex flex-col items-center justify-center py-1.5 rounded-lg text-swv-muted hover:text-white transition-colors">
+          <div class="relative">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span id="nav-cart-badge" class="hidden absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-swv-primary text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[10px] font-medium">Giỏ hàng</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * 1. DỮ LIỆU SẢN PHẨM & THƯ VIỆN BÀI TẬP CHUẨN SWV
+     * Tuân thủ đầy đủ cấu trúc thông số kỹ thuật, kỹ năng hỗ trợ và tiến trình tập luyện
+     */
+    const SKILL_GOALS = [
+      { id: 'Handstand', label: 'Tập Handstand', short: 'Handstand', icon: 'handstand', desc: 'Thăng bằng & sức mạnh vai' },
+      { id: 'Planche', label: 'Tập Planche', short: 'Planche', icon: 'planche', desc: 'Kỹ năng giữ thăng bằng ngang' },
+      { id: 'L-Sit & Core', label: 'L-Sit & Core', short: 'L-Sit & Core', icon: 'lsit', desc: 'Siết cơ bụng & gập hông' },
+      { id: 'Muscle-up', label: 'Muscle-up', short: 'Muscle-up', icon: 'muscleup', desc: 'Kéo bùng nổ & chuyển tiếp xà' },
+      { id: 'Pull-up / Dip', label: 'Pull-up / Dip', short: 'Pull-up / Dip', icon: 'pullup', desc: 'Xây dựng nền tảng thân trên' }
+    ];
+
+    const CATEGORIES = [
+      'Tất cả',
+      'Parallettes',
+      'Xà đơn xà kép',
+      'Dây kháng lực',
+      'Vòng treo',
+      'Phụ kiện'
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'parallettes-go-soi',
+        name: 'Parallettes Gỗ Sồi SWV Pro',
+        category: 'Parallettes',
+        price: 580000,
+        originalPrice: 690000,
+        discount: '-16%',
+        rating: 4.9,
+        reviews: 128,
+        material: 'Gỗ sồi',
+        maxLoad: 300,
+        badgeLevel: 'PRO',
+        isBestSeller: true,
+        specsSummary: 'Chịu tải 300kg • Gỗ sồi tự nhiên • Chống trượt',
+        specsDetailed: [
+          { label: 'Tải trọng tối đa', value: '300 kg' },
+          { label: 'Chất liệu thân', value: 'Gỗ sồi nguyên khối' },
+          { label: 'Đường kính tay cầm', value: '38 mm chuẩn thi đấu' },
+          { label: 'Đế chống trượt', value: 'Cao su EPDM bám sàn' }
+        ],
+        variants: ['30cm (Compact)', '40cm (Standard)', '50cm (Pro)'],
+        skills: ['Handstand', 'Planche', 'L-Sit & Core'],
+        exerciseCount: 12,
+        bonusPlan: 'Giáo án Chinh phục Handstand & Planche 4 tuần (Ebook + 12 Video HD)',
+        svgType: 'parallettes',
+        exercises: [
+          {
+            id: 'ex-deep-pushup',
+            name: 'Chống đẩy sâu (Deep Push-up)',
+            level: 'Cơ bản',
+            setsReps: '3 sets x 12 reps',
+            restSeconds: 60,
+            muscles: 'Ngực dưới, Vai trước, Tay sau',
+            animType: 'pushup',
+            pose: 'pushup',
+            cues: [
+              'Đặt hai tay rộng hơn vai một chút, nắm chắc thanh gỗ trung tâm.',
+              'Hạ ngực sâu hơn mặt phẳng tay cầm để tối đa biên độ giãn cơ ngực.',
+              'Giữ lưng thẳng, siết chặt cơ bụng và đẩy bùng nổ lên vị trí ban đầu.'
+            ]
+          },
+          {
+            id: 'ex-lsit-hold',
+            name: 'L-Sit Hold (Giữ L-Sit)',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 10s',
+            restSeconds: 60,
+            muscles: 'Cơ bụng dưới, Cơ gập hông, Vai',
+            animType: 'hold',
+            pose: 'lsit',
+            cues: [
+              'Đè mạnh vai xuống (Depress shoulders), tránh rụt cổ.',
+              'Duỗi thẳng hai chân vuông góc 90 độ với thân người, mũi chân duỗi thẳng.',
+              'Hít thở đều và giữ hông không đung đưa.'
+            ]
+          },
+          {
+            id: 'ex-tuck-planche',
+            name: 'Tuck Planche Hold',
+            level: 'Trung cấp',
+            setsReps: '4 sets x 8s',
+            restSeconds: 90,
+            muscles: 'Vai trước, Cơ răng cưa, Core',
+            animType: 'hold',
+            pose: 'planche',
+            cues: [
+              'Khóa thẳng khuỷu tay hoàn toàn, xoay nhẹ khuỷu tay hướng ra trước.',
+              'Đổ người về phía trước (Lean) cho đến khi vai vượt qua cổ tay.',
+              'Co chặt đầu gối sát ngực và giữ lưng hơi gù tự nhiên (Protraction).'
+            ]
+          },
+          {
+            id: 'ex-pike-hspu',
+            name: 'Pike Handstand Push-up',
+            level: 'Trung cấp',
+            setsReps: '3 sets x 8 reps',
+            restSeconds: 90,
+            muscles: 'Vai, Cầu vai, Tay sau',
+            animType: 'pushup',
+            pose: 'handstand',
+            cues: [
+              'Nâng hông cao tạo thành chữ V ngược, dồn trọng tâm lên hai tay.',
+              'Hạ đầu hướng về phía trước hai thanh Parallettes theo quỹ đạo tam giác.',
+              'Đẩy thẳng tay trở lại vị trí khóa khớp.'
+            ]
+          },
+          {
+            id: 'ex-straddle-planche',
+            name: 'Straddle Planche Hold',
+            level: 'Nâng cao',
+            setsReps: '4 sets x 5s',
+            restSeconds: 120,
+            muscles: 'Toàn bộ vai trước, Lưng trên, Core',
+            animType: 'hold',
+            pose: 'planche',
+            cues: [
+              'Mở rộng hai chân sang ngang để giảm đòn bẩy trọng lực.',
+              'Siết chặt cơ mông và cơ đùi giữ thân người song song mặt đất.',
+              'Duy trì lực đẩy vai tối đa xuống thanh gỗ.'
+            ]
+          },
+          {
+            id: 'ex-90-hspu',
+            name: '90-Degree Handstand Push-up',
+            level: 'Nâng cao',
+            setsReps: '3 sets x 4 reps',
+            restSeconds: 120,
+            muscles: 'Vai, Ngực trên, Core toàn diện',
+            animType: 'pushup',
+            pose: 'handstand',
+            cues: [
+              'Bắt đầu từ tư thế trồng chuối thẳng đứng trên Parallettes.',
+              'Hạ người có kiểm soát xuống tư thế Bent-arm Planche ngang mặt đất.',
+              'Bùng nổ đẩy ngược thân người thẳng đứng trở lại Handstand.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'xa-kep-da-nang-steel',
+        name: 'Xà Kép Đa Năng SWV Steel',
+        category: 'Xà đơn xà kép',
+        price: 1250000,
+        originalPrice: 1490000,
+        discount: '-16%',
+        rating: 4.8,
+        reviews: 94,
+        material: 'Thép sơn tĩnh điện',
+        maxLoad: 250,
+        badgeLevel: 'PRO',
+        isBestSeller: true,
+        specsSummary: 'Chịu tải 250kg • Thép dày 2.2mm • Cao 85cm',
+        specsDetailed: [
+          { label: 'Tải trọng tối đa', value: '250 kg' },
+          { label: 'Chất liệu khung', value: 'Thép hộp sơn tĩnh điện 2 lớp' },
+          { label: 'Chiều cao tiêu chuẩn', value: '85 cm (Tập Dips & Front Lever)' },
+          { label: 'Độ ổn định', value: 'Thanh giằng ngang chống rung lắc' }
+        ],
+        variants: ['Bản Tiêu Chuẩn (85cm)', 'Bản Cao Pro (95cm)'],
+        skills: ['Pull-up / Dip', 'Muscle-up', 'L-Sit & Core'],
+        exerciseCount: 8,
+        bonusPlan: 'Giáo án Bùng nổ Sức mạnh Đẩy & Dip 4 tuần (Ebook + Video)',
+        svgType: 'dipbar',
+        exercises: [
+          {
+            id: 'ex-triceps-dips',
+            name: 'Parallel Bar Dips chuẩn kỹ thuật',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 10 reps',
+            restSeconds: 60,
+            muscles: 'Ngực, Vai trước, Tay sau',
+            animType: 'pushup',
+            pose: 'dip',
+            cues: [
+              'Khóa thẳng tay ở điểm cao nhất, vai hạ thấp cách xa tai.',
+              'Hạ người xuống cho đến khi góc khuỷu tay đạt 90 độ hoặc sâu hơn.',
+              'Đẩy thẳng lên dứt khoát và giữ thân người ổn định.'
+            ]
+          },
+          {
+            id: 'ex-hanging-knee-raise',
+            name: 'L-Sit Hold trên Xà Kép',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 12s',
+            restSeconds: 60,
+            muscles: 'Bụng dưới, Cơ gập hông',
+            animType: 'hold',
+            pose: 'lsit',
+            cues: [
+              'Chống thẳng hai tay trên đỉnh xà kép.',
+              'Nâng hai chân duỗi thẳng song song mặt sàn.',
+              'Siết chặt cơ đùi trước để tránh trùng gối.'
+            ]
+          },
+          {
+            id: 'ex-korean-dips',
+            name: 'Korean Dips',
+            level: 'Trung cấp',
+            setsReps: '3 sets x 6 reps',
+            restSeconds: 90,
+            muscles: 'Vai sau, Tay sau, Lưng trên',
+            animType: 'pushup',
+            pose: 'dip',
+            cues: [
+              'Nắm thanh xà ở phía sau lưng với lòng bàn tay hướng ra trước.',
+              'Hạ hông xuống sâu dưới thanh xà và đưa chân nhẹ ra trước tạo đối trọng.',
+              'Đẩy mạnh thẳng tay trở lại tư thế chống lưng.'
+            ]
+          },
+          {
+            id: 'ex-impossible-dips',
+            name: 'Impossible Dips Progression',
+            level: 'Nâng cao',
+            setsReps: '3 sets x 4 reps',
+            restSeconds: 120,
+            muscles: 'Tay sau cô lập, Vai trước',
+            animType: 'pushup',
+            pose: 'dip',
+            cues: [
+              'Giữ thân người thẳng đứng tuyệt đối, không ngả người về phía trước.',
+              'Hạ cẳng tay chạm gần thanh xà mà không mở rộng khuỷu tay.',
+              'Dùng sức mạnh tay sau thuần túy để đẩy người lên.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'vong-treo-gymnastic-go',
+        name: 'Vòng Treo Gymnastic Gỗ',
+        category: 'Vòng treo',
+        price: 420000,
+        originalPrice: 490000,
+        discount: '-14%',
+        rating: 4.9,
+        reviews: 76,
+        material: 'Gỗ bạch dương',
+        maxLoad: 350,
+        badgeLevel: 'OLYMPIC',
+        isBestSeller: true,
+        specsSummary: 'Chịu tải 350kg • Đường kính 28mm • Dây đánh số',
+        specsDetailed: [
+          { label: 'Tải trọng dây & khóa', value: '350 kg an toàn tuyệt đối' },
+          { label: 'Chất liệu vòng', value: 'Gỗ bạch dương ép nhiều lớp' },
+          { label: 'Đường kính tay cầm', value: '28 mm chuẩn Olympic' },
+          { label: 'Dây đai', value: 'Dài 4.5m có vạch chia chiều cao' }
+        ],
+        variants: ['Chuẩn Olympic 28mm', 'Bản Dày 32mm'],
+        skills: ['Muscle-up', 'Pull-up / Dip', 'Planche'],
+        exerciseCount: 10,
+        bonusPlan: 'Giáo án Ring Muscle-up & Kiểm soát Vai 4 tuần',
+        svgType: 'rings',
+        exercises: [
+          {
+            id: 'ex-ring-support-rto',
+            name: 'Ring Support Hold (RTO)',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 20s',
+            restSeconds: 60,
+            muscles: 'Toàn bộ khớp vai, Nhị đầu, Core',
+            animType: 'hold',
+            pose: 'dip',
+            cues: [
+              'Chống thẳng tay trên vòng treo, ép sát vòng vào hông.',
+              'Xoay lòng bàn tay hướng nhẹ ra phía trước (Rings Turned Out).',
+              'Giữ cơ thể bất động, không để vòng rung lắc.'
+            ]
+          },
+          {
+            id: 'ex-false-grip-pullup',
+            name: 'False Grip Pull-up',
+            level: 'Trung cấp',
+            setsReps: '4 sets x 6 reps',
+            restSeconds: 90,
+            muscles: 'Xô, Cẳng tay, Nhị đầu',
+            animType: 'pushup',
+            pose: 'pullup',
+            cues: [
+              'Đặt cổ tay đè lên phần cung trên của vòng gỗ (False Grip).',
+              'Kéo vòng sát về phía xương ức thay vì kéo ra trước mặt.',
+              'Hạ người từ từ nhưng vẫn giữ nguyên khóa cổ tay.'
+            ]
+          },
+          {
+            id: 'ex-strict-ring-muscleup',
+            name: 'Strict Ring Muscle-up',
+            level: 'Nâng cao',
+            setsReps: '4 sets x 3 reps',
+            restSeconds: 120,
+            muscles: 'Toàn bộ thân trên (Kéo & Đẩy)',
+            animType: 'pushup',
+            pose: 'muscleup',
+            cues: [
+              'Kéo bùng nổ từ False Grip đưa vòng chạm sát ngực dưới.',
+              'Cuộn nhanh vai về phía trước qua điểm chuyển tiếp (Transition).',
+              'Đẩy thẳng tay hoàn thiện động tác Ring Dip ở đỉnh.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'day-khang-luc-35kg',
+        name: 'Dây Kháng Lực SWV 35kg',
+        category: 'Dây kháng lực',
+        price: 180000,
+        originalPrice: 220000,
+        discount: '-18%',
+        rating: 4.9,
+        reviews: 215,
+        material: 'Cao su thiên nhiên',
+        maxLoad: 35,
+        badgeLevel: 'NEW',
+        isBestSeller: false,
+        specsSummary: 'Cao su nguyên chất 100% • Dài 208cm • Trợ lực kỹ năng',
+        specsDetailed: [
+          { label: 'Mức kháng lực', value: '15kg - 35kg (Tùy màu)' },
+          { label: 'Chất liệu', value: '100% Latex tự nhiên nhiều lớp' },
+          { label: 'Chu vi dây', value: '208 cm tiêu chuẩn' },
+          { label: 'Độ bền', value: 'Kiểm định >10.000 lần kéo giãn' }
+        ],
+        variants: ['Đỏ (15kg - Nhẹ)', 'Cam SWV (25kg - Vừa)', 'Đen (35kg - Nặng)'],
+        skills: ['Muscle-up', 'Pull-up / Dip', 'Planche'],
+        exerciseCount: 15,
+        bonusPlan: 'Giáo án Chinh phục Pull-up & Muscle-up đầu tiên',
+        svgType: 'band',
+        exercises: [
+          {
+            id: 'ex-assisted-pullup',
+            name: 'Assisted Pull-up (Kéo xà trợ lực)',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 8 reps',
+            restSeconds: 60,
+            muscles: 'Cơ xô, Lưng giữa, Tay trước',
+            animType: 'pushup',
+            pose: 'pullup',
+            cues: [
+              'Thắt nút dây kháng lực lên thanh xà đơn và đặt bàn chân vào vòng dây.',
+              'Kéo cằm vượt qua thanh xà, siết chặt hai bả vai ra sau.',
+              'Hạ người xuống có kiểm soát trong 2 giây.'
+            ]
+          },
+          {
+            id: 'ex-assisted-muscleup',
+            name: 'Assisted Muscle-up Transition',
+            level: 'Trung cấp',
+            setsReps: '4 sets x 5 reps',
+            restSeconds: 90,
+            muscles: 'Xô, Vai trước, Tay sau',
+            animType: 'pushup',
+            pose: 'muscleup',
+            cues: [
+              'Đặt chân hoặc đầu gối vào dây để giảm 25kg trọng lượng cơ thể.',
+              'Tập trung cảm nhận quỹ đạo kéo hình chữ C vòng qua thanh xà.',
+              'Chuyển cổ tay nhanh và đẩy thẳng tay.'
+            ]
+          },
+          {
+            id: 'ex-banded-planche',
+            name: 'Banded Full Planche Hold',
+            level: 'Nâng cao',
+            setsReps: '4 sets x 8s',
+            restSeconds: 90,
+            muscles: 'Vai trước, Core, Lưng dưới',
+            animType: 'hold',
+            pose: 'planche',
+            cues: [
+              'Đặt dây kháng lực ngang phần hông để hỗ trợ giữ thăng bằng ngang.',
+              'Duỗi thẳng hoàn toàn hai chân và khóa chặt khuỷu tay.',
+              'Giữ thân người song song mặt đất trong suốt thời gian tập.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'xa-don-gan-cua-swv',
+        name: 'Xà Đơn Gắn Cửa SWV Lock',
+        category: 'Xà đơn xà kép',
+        price: 490000,
+        originalPrice: 590000,
+        discount: '-17%',
+        rating: 4.7,
+        reviews: 162,
+        material: 'Thép sơn tĩnh điện',
+        maxLoad: 200,
+        badgeLevel: 'HOT',
+        isBestSeller: false,
+        specsSummary: 'Chịu tải 200kg • Khóa chống xoay 360° • Không cần khoan',
+        specsDetailed: [
+          { label: 'Tải trọng tối đa', value: '200 kg' },
+          { label: 'Cơ chế an toàn', value: 'Khóa chốt 2 đầu chống xoay ngược' },
+          { label: 'Độ dày ống thép', value: '2.5 mm siêu cứng' },
+          { label: 'Đệm tay cầm', value: 'Mút EVA mật độ cao chống chai tay' }
+        ],
+        variants: ['72 - 95cm', '95 - 130cm'],
+        skills: ['Pull-up / Dip', 'L-Sit & Core'],
+        exerciseCount: 9,
+        bonusPlan: 'Giáo án 50 Pull-ups liên tiếp tại nhà trong 30 ngày',
+        svgType: 'pullupbar',
+        exercises: [
+          {
+            id: 'ex-scapular-pullup',
+            name: 'Scapular Pull-up (Kéo bả vai)',
+            level: 'Cơ bản',
+            setsReps: '3 sets x 12 reps',
+            restSeconds: 45,
+            muscles: 'Cơ thang dưới, Xô trên',
+            animType: 'pushup',
+            pose: 'pullup',
+            cues: [
+              'Treo người thẳng tay trên xà đơn.',
+              'Không gập khuỷu tay, chỉ dùng lực kéo hai bả vai hạ xuống và ép vào nhau.',
+              'Giữ 1 giây ở điểm cao nhất rồi thả lỏng có kiểm soát.'
+            ]
+          },
+          {
+            id: 'ex-hanging-lsit',
+            name: 'Hanging L-Sit Raise',
+            level: 'Trung cấp',
+            setsReps: '4 sets x 10 reps',
+            restSeconds: 60,
+            muscles: 'Bụng dưới, Cơ gập hông, Lực nắm',
+            animType: 'hold',
+            pose: 'lsit',
+            cues: [
+              'Nắm xà rộng bằng vai, siết chặt cơ xô để thân người không đung đưa.',
+              'Nâng thẳng hai chân tạo góc 90 độ với thân người.',
+              'Hạ chân chậm rãi trong 3 giây.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bang-quan-co-tay-swv',
+        name: 'Băng Quấn Cổ Tay SWV Wrap',
+        category: 'Phụ kiện',
+        price: 150000,
+        originalPrice: 190000,
+        discount: '-21%',
+        rating: 5.0,
+        reviews: 310,
+        material: 'Cotton co giãn',
+        maxLoad: 300,
+        badgeLevel: 'MUST HAVE',
+        isBestSeller: false,
+        specsSummary: 'Dài 50cm • Bảo vệ khớp cổ tay khi tập Handstand & Planche',
+        specsDetailed: [
+          { label: 'Kích thước', value: 'Dài 50 cm x Rộng 8 cm' },
+          { label: 'Chất liệu', value: 'Cotton dệt sợi đàn hồi cao cấp' },
+          { label: 'Khóa dán', value: 'Velcro công nghiệp siêu bền' },
+          { label: 'Công dụng', value: 'Cố định khớp cổ tay chịu tải nặng' }
+        ],
+        variants: ['Đen - Cam SWV', 'Đen Full Stealth'],
+        skills: ['Handstand', 'Planche'],
+        exerciseCount: 6,
+        bonusPlan: 'Cẩm nang Khởi động & Phòng tránh chấn thương cổ tay',
+        svgType: 'wraps',
+        exercises: [
+          {
+            id: 'ex-wall-handstand',
+            name: 'Wall Handstand Hold (Trồng chuối tường)',
+            level: 'Cơ bản',
+            setsReps: '4 sets x 25s',
+            restSeconds: 60,
+            muscles: 'Vai, Cầu vai, Core',
+            animType: 'hold',
+            pose: 'handstand',
+            cues: [
+              'Quấn chặt băng cổ tay trước khi vào bài tập chịu tải.',
+              'Đặt tay cách tường 15cm, đẩy thẳng vai hướng lên trần nhà.',
+              'Siết chặt bụng và mông để giữ lưng thẳng hàng.'
+            ]
+          },
+          {
+            id: 'ex-planche-lean',
+            name: 'Planche Lean (Đổ vai chịu lực)',
+            level: 'Trung cấp',
+            setsReps: '4 sets x 15s',
+            restSeconds: 60,
+            muscles: 'Vai trước, Cổ tay, Bắp tay trước',
+            animType: 'hold',
+            pose: 'planche',
+            cues: [
+              'Vào tư thế chống đẩy chuẩn, xoay nhẹ mũi bàn tay ra ngoài 45 độ.',
+              'Đổ toàn bộ thân người thẳng tắp về phía trước xa nhất có thể.',
+              'Giữ thẳng khuỷu tay và giữ nguyên tư thế.'
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 2. TRẠNG THÁI ỨNG DỤNG (APPLICATION STATE)
+     */
+    const state = {
+      activeTab: 'home', // 'home' | 'store' | 'workouts' | 'cart'
+      selectedCategory: 'Tất cả',
+      selectedSkillFilter: null, // 'Handstand' | 'Planche' | 'L-Sit & Core' | 'Muscle-up' | 'Pull-up / Dip' | null
+      selectedMaterialFilter: 'Tất cả',
+      sortBy: 'bestseller', // 'bestseller' | 'price-asc' | 'price-desc' | 'exercises'
+      searchQuery: '',
+      
+      // Trạng thái màn hình 3B (Thư viện bài tập & Tiến trình)
+      workoutProductId: 'parallettes-go-soi',
+      workoutDifficulty: 'Cơ bản', // 'Cơ bản' | 'Trung cấp' | 'Nâng cao'
+      activeExerciseId: 'ex-deep-pushup',
+      isPlayingDemo: true,
+      restTimerSeconds: 0,
+      restTimerInterval: null,
+
+      // Giỏ hàng & Thanh toán (Screen 4)
+      cart: [
+        {
+          productId: 'parallettes-go-soi',
+          variant: '40cm (Standard)',
+          quantity: 1
+        }
+      ],
+      promoCode: '',
+      promoApplied: false,
+      checkoutStep: 'cart', // 'cart' | 'checkout' | 'success'
+      lastOrderCode: ''
+    };
+
+    /**
+     * 3. HÀM HỖ TRỢ FORMAT TIỀN TỆ & SVG SẢN PHẨM / ĐỘNG TÁC
+     */
+    function formatVND(amount) {
+      return amount.toLocaleString('vi-VN') + 'đ';
+    }
+
+    // Tạo hình ảnh sản phẩm vector sắc nét mang phong cách studio nền tối của SWV
+    function renderProductArtwork(type, sizeClass = 'w-full h-full') {
+      switch (type) {
+        case 'parallettes':
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <defs>
+                <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#E3B787"/>
+                  <stop offset="50%" stop-color="#C8935B"/>
+                  <stop offset="100%" stop-color="#9B6A37"/>
+                </linearGradient>
+                <linearGradient id="metalFoot" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2E2E2E"/>
+                  <stop offset="100%" stop-color="#111111"/>
+                </linearGradient>
+              </defs>
+              <!-- Glow cam tinh tế phía sau -->
+              <ellipse cx="100" cy="128" rx="72" ry="12" fill="#fb4403" fill-opacity="0.16"/>
+              <!-- Thanh Parallettes sau -->
+              <g transform="translate(24, -12) scale(0.92)">
+                <path d="M36 96 L48 64 L58 64 L66 96 Z" fill="url(#metalFoot)" stroke="#3D3D3D" stroke-width="1"/>
+                <path d="M132 96 L142 64 L152 64 L164 96 Z" fill="url(#metalFoot)" stroke="#3D3D3D" stroke-width="1"/>
+                <rect x="34" y="54" width="132" height="15" rx="7.5" fill="url(#woodGrad)"/>
+                <text x="86" y="64" fill="#5A3918" font-family="Anton, sans-serif" font-size="8" letter-spacing="1">SWV PRO</text>
+              </g>
+              <!-- Thanh Parallettes trước -->
+              <g transform="translate(-8, 18)">
+                <path d="M34 106 L46 70 L58 70 L68 106 Z" fill="url(#metalFoot)" stroke="#4A4A4A" stroke-width="1.2"/>
+                <rect x="28" y="103" width="46" height="5" rx="2.5" fill="#fb4403"/>
+                <path d="M132 106 L142 70 L154 70 L166 106 Z" fill="url(#metalFoot)" stroke="#4A4A4A" stroke-width="1.2"/>
+                <rect x="126" y="103" width="46" height="5" rx="2.5" fill="#fb4403"/>
+                <rect x="30" y="58" width="140" height="17" rx="8.5" fill="url(#woodGrad)"/>
+                <rect x="34" y="61" width="132" height="3" rx="1.5" fill="#F6D5B0" fill-opacity="0.55"/>
+                <text x="84" y="69.5" fill="#4A2D11" font-family="Anton, sans-serif" font-size="9" letter-spacing="1.2">SWV PRO</text>
+              </g>
+            </svg>`;
+        case 'dipbar':
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <ellipse cx="100" cy="136" rx="70" ry="10" fill="#fb4403" fill-opacity="0.15"/>
+              <!-- Thanh xà kép sau -->
+              <g transform="translate(26, -10) scale(0.9)" stroke="#484848" stroke-width="6" stroke-linecap="round">
+                <path d="M45 130 V48 Q45 36 57 36 H143 Q155 36 155 48 V130"/>
+                <line x1="28" y1="130" x2="62" y2="130" stroke="#fb4403" stroke-width="5"/>
+                <line x1="138" y1="130" x2="172" y2="130" stroke="#fb4403" stroke-width="5"/>
+              </g>
+              <!-- Thanh xà kép trước -->
+              <g transform="translate(-10, 12)">
+                <path d="M45 126 V50 Q45 38 57 38 H143 Q155 38 155 50 V126" stroke="#2D2D2D" stroke-width="8" stroke-linecap="round"/>
+                <path d="M45 126 V50 Q45 38 57 38 H143 Q155 38 155 50 V126" stroke="#5A5A5A" stroke-width="2" stroke-linecap="round"/>
+                <!-- Tay cầm đệm cam -->
+                <rect x="74" y="33" width="52" height="10" rx="5" fill="#fb4403"/>
+                <text x="88" y="40.5" fill="#ffffff" font-family="Anton, sans-serif" font-size="7" letter-spacing="1">SWV STEEL</text>
+                <line x1="26" y1="126" x2="64" y2="126" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round"/>
+                <line x1="136" y1="126" x2="174" y2="126" stroke="#3B3B3B" stroke-width="6" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+        case 'rings':
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <ellipse cx="100" cy="142" rx="64" ry="8" fill="#fb4403" fill-opacity="0.16"/>
+              <!-- Dây đai trái -->
+              <rect x="64" y="8" width="7" height="65" fill="#262626" stroke="#3D3D3D" stroke-width="0.8"/>
+              <rect x="62" y="42" width="11" height="8" rx="1.5" fill="#fb4403"/>
+              <circle cx="67.5" cy="96" r="28" stroke="#C8935B" stroke-width="8"/>
+              <circle cx="67.5" cy="96" r="28" stroke="#E8C396" stroke-width="1.5" stroke-dasharray="40 120"/>
+              <!-- Dây đai phải -->
+              <rect x="129" y="8" width="7" height="75" fill="#262626" stroke="#3D3D3D" stroke-width="0.8"/>
+              <rect x="127" y="48" width="11" height="8" rx="1.5" fill="#fb4403"/>
+              <circle cx="132.5" cy="106" r="28" stroke="#B68049" stroke-width="8"/>
+              <circle cx="132.5" cy="106" r="28" stroke="#E8C396" stroke-width="1.5" stroke-dasharray="40 120"/>
+            </svg>`;
+        case 'band':
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <ellipse cx="100" cy="134" rx="64" ry="10" fill="#fb4403" fill-opacity="0.22"/>
+              <path d="M55 95 C40 65, 75 28, 118 35 C155 41, 165 82, 138 110 C115 132, 70 124, 55 95 Z" stroke="#fb4403" stroke-width="13" fill="none"/>
+              <path d="M62 92 C50 67, 80 36, 116 42 C146 47, 154 81, 132 104 C113 122, 75 115, 62 92 Z" stroke="#f66c26" stroke-width="4" fill="none"/>
+              <rect x="82" y="109" width="36" height="12" rx="3" fill="#141414" stroke="#fb4403" stroke-width="1"/>
+              <text x="89" y="118" fill="#ffffff" font-family="Anton, sans-serif" font-size="8" letter-spacing="1">SWV 35KG</text>
+            </svg>`;
+        case 'pullupbar':
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <ellipse cx="100" cy="126" rx="75" ry="9" fill="#fb4403" fill-opacity="0.15"/>
+              <!-- Thanh xà ngang -->
+              <rect x="22" y="72" width="156" height="14" rx="4" fill="#3A3A3A" stroke="#5A5A5A" stroke-width="1"/>
+              <!-- Đầu mút cao su chống trượt -->
+              <rect x="16" y="67" width="10" height="24" rx="3" fill="#fb4403"/>
+              <rect x="174" y="67" width="10" height="24" rx="3" fill="#fb4403"/>
+              <!-- Đệm mút tay cầm -->
+              <rect x="44" y="70" width="44" height="18" rx="4" fill="#1D1D1D" stroke="#fb4403" stroke-width="1.2"/>
+              <rect x="112" y="70" width="44" height="18" rx="4" fill="#1D1D1D" stroke="#fb4403" stroke-width="1.2"/>
+              <!-- Khóa giữa SWV -->
+              <rect x="91" y="69" width="18" height="20" rx="3" fill="#fb4403"/>
+              <text x="93.5" y="82" fill="#ffffff" font-family="Anton, sans-serif" font-size="8">SWV</text>
+            </svg>`;
+        case 'wraps':
+        default:
+          return `
+            <svg class="${sizeClass}" viewBox="0 0 200 160" fill="none">
+              <ellipse cx="100" cy="132" rx="60" ry="10" fill="#fb4403" fill-opacity="0.18"/>
+              <!-- Cuộn băng 1 -->
+              <rect x="46" y="54" width="46" height="58" rx="10" fill="#1E1E1E" stroke="#3D3D3D" stroke-width="1.5"/>
+              <rect x="46" y="74" width="46" height="14" fill="#fb4403"/>
+              <text x="58" y="84" fill="#ffffff" font-family="Anton, sans-serif" font-size="9" letter-spacing="1">SWV</text>
+              <!-- Cuộn băng 2 -->
+              <rect x="108" y="48" width="46" height="58" rx="10" fill="#242424" stroke="#f66c26" stroke-width="1.5"/>
+              <rect x="108" y="68" width="46" height="14" fill="#fb4403"/>
+              <text x="120" y="78" fill="#ffffff" font-family="Anton, sans-serif" font-size="9" letter-spacing="1">SWV</text>
+            </svg>`;
+      }
+    }
+
+    // Icon kỹ năng mục tiêu cho màn hình Home (Quick Exercise Guide)
+    function renderSkillIcon(iconType) {
+      switch (iconType) {
+        case 'handstand':
+          return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="21" x2="18" y2="21" stroke="#fb4403" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="10" y1="21" x2="10" y2="14" stroke-linecap="round"/>
+            <line x1="14" y1="21" x2="14" y2="14" stroke-linecap="round"/>
+            <circle cx="12" cy="12.5" r="1.8" fill="currentColor"/>
+            <path d="M12 10.5V4M12 5L9.5 2.5M12 5L14.5 2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'planche':
+          return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="20" x2="20" y2="20" stroke="#fb4403" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="9" y1="20" x2="10" y2="12" stroke-linecap="round"/>
+            <circle cx="6.5" cy="11" r="1.8" fill="currentColor"/>
+            <path d="M8.5 11.5H19.5" stroke-linecap="round" stroke-width="2.3"/>
+          </svg>`;
+        case 'lsit':
+          return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="20" x2="19" y2="20" stroke="#fb4403" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="9" y1="20" x2="9" y2="13" stroke-linecap="round"/>
+            <circle cx="9" cy="6.5" r="1.8" fill="currentColor"/>
+            <path d="M9 9V14H17.5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"/>
+          </svg>`;
+        case 'muscleup':
+          return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="11" x2="20" y2="11" stroke="#fb4403" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="12" cy="4.5" r="1.8" fill="currentColor"/>
+            <path d="M12 7V15M9 11L12 8.5L15 11M12 15L10.5 20M12 15L13.5 20" stroke-linecap="round"/>
+          </svg>`;
+        case 'pullup':
+        default:
+          return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="4" x2="20" y2="4" stroke="#fb4403" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="12" cy="8.5" r="1.8" fill="currentColor"/>
+            <path d="M8 4L10 9.5H14L16 4M12 10.5V16M12 16L10 21M12 16L14 21" stroke-linecap="round"/>
+          </svg>`;
+      }
+    }
+
+    // Tạo hình minh họa chuyển động sinh cơ học cho màn hình Video Demo Bài tập (Screen 3B)
+    function renderExerciseDemoStage(exercise, isPlaying) {
+      const animClass = exercise.animType === 'pushup' ? 'anim-pushup' : 'anim-hold';
+      const pausedClass = isPlaying ? '' : 'paused-anim';
+
+      let athleteSVG = '';
+      if (exercise.pose === 'planche') {
+        athleteSVG = `
+          <g class="${animClass} ${pausedClass}">
+            <!-- Tay chống thẳng -->
+            <line x1="128" y1="122" x2="136" y2="82" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <!-- Thân & chân song song mặt đất -->
+            <line x1="106" y1="80" x2="225" y2="78" stroke="#fb4403" stroke-width="6" stroke-linecap="round"/>
+            <!-- Đầu -->
+            <circle cx="96" cy="78" r="8" fill="#ffffff"/>
+          </g>`;
+      } else if (exercise.pose === 'handstand') {
+        athleteSVG = `
+          <g class="${animClass} ${pausedClass}">
+            <!-- Tay chống -->
+            <line x1="145" y1="122" x2="145" y2="92" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <line x1="165" y1="122" x2="165" y2="92" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <!-- Thân & chân dựng đứng -->
+            <line x1="155" y1="92" x2="155" y2="26" stroke="#fb4403" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Đầu -->
+            <circle cx="155" cy="102" r="7.5" fill="#ffffff"/>
+          </g>`;
+      } else if (exercise.pose === 'lsit') {
+        athleteSVG = `
+          <g class="${animClass} ${pausedClass}">
+            <!-- Tay chống -->
+            <line x1="138" y1="122" x2="138" y2="85" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <!-- Lưng thẳng -->
+            <line x1="138" y1="54" x2="138" y2="92" stroke="#fb4403" stroke-width="6" stroke-linecap="round"/>
+            <!-- Chân vuông góc L-Sit -->
+            <line x1="138" y1="92" x2="205" y2="92" stroke="#fb4403" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Đầu -->
+            <circle cx="138" cy="42" r="8" fill="#ffffff"/>
+          </g>`;
+      } else if (exercise.pose === 'pullup' || exercise.pose === 'muscleup') {
+        athleteSVG = `
+          <g class="${animClass} ${pausedClass}">
+            <!-- Tay bám xà trên -->
+            <line x1="142" y1="26" x2="148" y2="56" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="168" y1="26" x2="162" y2="56" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Thân người -->
+            <line x1="155" y1="56" x2="155" y2="122" stroke="#fb4403" stroke-width="6" stroke-linecap="round"/>
+            <!-- Đầu -->
+            <circle cx="155" cy="44" r="8" fill="#ffffff"/>
+          </g>`;
+      } else {
+        // Pushup / Dip mặc định
+        athleteSVG = `
+          <g class="${animClass} ${pausedClass}">
+            <!-- Tay chống -->
+            <line x1="115" y1="122" x2="122" y2="88" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+            <!-- Thân chéo -->
+            <line x1="108" y1="84" x2="215" y2="122" stroke="#fb4403" stroke-width="6" stroke-linecap="round"/>
+            <!-- Đầu -->
+            <circle cx="98" cy="78" r="8" fill="#ffffff"/>
+          </g>`;
+      }
+
+      const topBar = (exercise.pose === 'pullup' || exercise.pose === 'muscleup')
+        ? `<line x1="80" y1="25" x2="230" y2="25" stroke="#525252" stroke-width="5" stroke-linecap="round"/>`
+        : `<rect x="108" y="122" width="68" height="6" rx="3" fill="#C8935B"/>
+           <line x1="116" y1="128" x2="116" y2="138" stroke="#404040" stroke-width="4"/>
+           <line x1="168" y1="128" x2="168" y2="138" stroke="#404040" stroke-width="4"/>`;
+
+      return `
+        <svg class="w-full h-full" viewBox="0 0 310 155" fill="none">
+          <!-- Lưới kỹ thuật nền -->
+          <defs>
+            <pattern id="techGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#242424" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <rect width="310" height="155" fill="url(#techGrid)"/>
+          <line x1="20" y1="138" x2="290" y2="138" stroke="#333333" stroke-width="1.5"/>
+          ${topBar}
+          ${athleteSVG}
+        </svg>`;
+    }
+
+    /**
+     * 4. ĐIỀU HƯỚNG & QUẢN LÝ UI CHUNG
+     */
+    function navigateTo(tab, options = {}) {
+      state.activeTab = tab;
+      if (options.category) state.selectedCategory = options.category;
+      if (options.skill !== undefined) state.selectedSkillFilter = options.skill;
+      if (options.workoutProductId) {
+        state.workoutProductId = options.workoutProductId;
+        const prod = PRODUCTS.find(p => p.id === options.workoutProductId);
+        if (prod && prod.exercises.length > 0) {
+          state.workoutDifficulty = prod.exercises[0].level;
+          state.activeExerciseId = prod.exercises[0].id;
+        }
+      }
+      if (options.checkoutStep) state.checkoutStep = options.checkoutStep;
+
+      // Đóng search dropdown nếu đang mở
+      document.getElementById('search-dropdown').classList.add('hidden');
+      
+      updateNavHighlight();
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.nav === state.activeTab;
+        if (isCurrent) {
+          btn.classList.remove('text-swv-muted');
+          btn.classList.add('text-swv-primary');
+          btn.querySelector('span').classList.add('font-bold');
+        } else {
+          btn.classList.remove('text-swv-primary');
+          btn.classList.add('text-swv-muted');
+          btn.querySelector('span').classList.remove('font-bold');
+        }
+      });
+    }
+
+    function updateCartBadges() {
+      try { localStorage.setItem("swv_cart", JSON.stringify(state.cart)); } catch (e) {}
+      const totalQty = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      const headerBadge = document.getElementById('header-cart-badge');
+      const navBadge = document.getElementById('nav-cart-badge');
+
+      if (totalQty > 0) {
+        headerBadge.textContent = totalQty;
+        headerBadge.classList.remove('hidden');
+        navBadge.textContent = totalQty;
+        navBadge.classList.remove('hidden');
+      } else {
+        headerBadge.classList.add('hidden');
+        navBadge.classList.add('hidden');
+      }
+    }
+
+    function getCartSubtotal() {
+      return state.cart.reduce((sum, item) => {
+        const prod = PRODUCTS.find(p => p.id === item.productId);
+        return sum + (prod ? prod.price * item.quantity : 0);
+      }, 0);
+    }
+
+    /**
+     * 5. TÌM KIẾM NHANH (SEARCH OVERLAY - SCREEN 1.2)
+     */
+    function handleSearchFocus(isFocused) {
+      if (isFocused) {
+        renderSearchDropdown(state.searchQuery);
+        document.getElementById('search-dropdown').classList.remove('hidden');
+      }
+    }
+
+    function handleGlobalSearch(query) {
+      state.searchQuery = query;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (query.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderSearchDropdown(query);
+      document.getElementById('search-dropdown').classList.remove('hidden');
+
+      if (state.activeTab === 'store') {
+        renderCurrentScreen();
+      }
+    }
+
+    function clearGlobalSearch() {
+      state.searchQuery = '';
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('search-dropdown').classList.add('hidden');
+      if (state.activeTab === 'store') {
+        renderCurrentScreen();
+      }
+    }
+
+    function renderSearchDropdown(query) {
+      const container = document.getElementById('search-dropdown-content');
+      const q = query.trim().toLowerCase();
+
+      if (!q) {
+        const popularTags = ['Parallettes gỗ', 'Handstand', 'Planche', 'Dây kháng lực 35kg', 'Muscle-up', 'Vòng treo'];
+        container.innerHTML = `
+          <p class="text-[11px] font-bold uppercase tracking-wider text-swv-muted mb-2">Tìm kiếm phổ biến tại SWV</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${popularTags.map(tag => `
+              <button onclick="applyQuickSearch('${tag}')" class="px-2.5 py-1.5 rounded-lg bg-black border border-swv-border hover:border-swv-support text-xs text-white transition-colors">
+                ${tag}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Lọc cả dụng cụ lẫn bài tập khớp từ khóa
+      const matchedProducts = PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.skills.some(s => s.toLowerCase().includes(q))
+      );
+
+      const matchedExercises = [];
+      PRODUCTS.forEach(p => {
+        p.exercises.forEach(ex => {
+          if (ex.name.toLowerCase().includes(q) || ex.muscles.toLowerCase().includes(q)) {
+            matchedExercises.push({ ...ex, productId: p.id, productName: p.name });
+          }
+        });
+      });
+
+      if (matchedProducts.length === 0 && matchedExercises.length === 0) {
+        container.innerHTML = `
+          <div class="py-4 text-center">
+            <p class="text-xs text-swv-muted">Không tìm thấy kết quả cho "<span class="text-white">${query}</span>"</p>
+            <button onclick="clearGlobalSearch()" class="mt-2 text-xs text-swv-primary font-bold">Xóa từ khóa</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        ${matchedProducts.length > 0 ? `
+          <p class="text-[10px] font-bold uppercase tracking-wider text-swv-muted mb-1.5">Dụng cụ phù hợp (${matchedProducts.length})</p>
+          <div class="space-y-1.5 mb-3">
+            ${matchedProducts.slice(0, 3).map(p => `
+              <div onclick="openProductDetail('${p.id}')" class="flex items-center gap-2.5 p-2 rounded-lg bg-black/70 hover:bg-black border border-transparent hover:border-swv-support cursor-pointer transition-all">
+                <div class="w-11 h-11 rounded bg-swv-card p-1 shrink-0">${renderProductArtwork(p.svgType)}</div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${p.name}</p>
+                  <p class="text-[11px] text-swv-primary font-bold">${formatVND(p.price)} <span class="text-swv-muted font-normal">• ${p.exerciseCount} bài tập</span></p>
+                </div>
+                <span class="text-swv-support text-xs">➔</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${matchedExercises.length > 0 ? `
+          <p class="text-[10px] font-bold uppercase tracking-wider text-swv-muted mb-1.5">Bài tập hướng dẫn (${matchedExercises.length})</p>
+          <div class="space-y-1.5">
+            ${matchedExercises.slice(0, 2).map(ex => `
+              <div onclick="openWorkoutGuide('${ex.productId}', '${ex.level}', '${ex.id}')" class="flex items-center justify-between p-2 rounded-lg bg-black/70 hover:bg-black border border-transparent hover:border-swv-support cursor-pointer transition-all">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${ex.name}</p>
+                  <p class="text-[10px] text-swv-muted truncate">Dụng cụ: ${ex.productName} • ${ex.level}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-swv-primary/20 text-swv-primary text-[10px] font-bold shrink-0">Xem bài</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <button onclick="navigateTo('store')" class="w-full mt-2.5 pt-2 border-t border-swv-border text-center text-xs font-bold text-swv-support hover:text-swv-primary">
+          Xem tất cả kết quả trong Cửa hàng ➔
+        </button>
+      `;
+    }
+
+    function applyQuickSearch(tag) {
+      document.getElementById('global-search-input').value = tag;
+      handleGlobalSearch(tag);
+      navigateTo('store');
+    }
+
+    // Đóng search dropdown khi bấm ra ngoài
+    document.addEventListener('click', (e) => {
+      const header = document.getElementById('main-header');
+      if (!header.contains(e.target)) {
+        document.getElementById('search-dropdown').classList.add('hidden');
+      }
+    });
+
+    /**
+     * 6. RENDER MÀN HÌNH 1: TRANG CHỦ (HOME)
+     */
+    function renderHomeScreen() {
+      const bestSellers = PRODUCTS.filter(p => p.isBestSeller);
+
+      return `
+        <div class="animate-fade-in px-4 pt-3 space-y-5">
+          
+          <!-- Hero Banner Ưu đãi & Giáo án tập luyện -->
+          <section class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1C1C1C] via-[#121212] to-black border border-swv-border p-4">
+            <div class="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-swv-primary/20 blur-2xl pointer-events-none"></div>
+            <div class="grid grid-cols-12 gap-2 items-center relative z-10">
+              <div class="col-span-7 space-y-2">
+                <span class="inline-block px-2 py-0.5 rounded bg-swv-primary/20 border border-swv-primary/50 text-swv-primary text-[10px] font-bold uppercase tracking-wider">
+                  SWV Official Gear
+                </span>
+                <h1 class="font-title text-[26px] leading-[1.08] text-white">
+                  COMBO STREET WORKOUT <span class="text-swv-primary">GIẢM 20%</span>
+                </h1>
+                <p class="text-[11px] text-swv-muted leading-snug">
+                  Tặng kèm trọn bộ <strong class="text-white">Giáo án tập luyện 4 tuần</strong> tương ứng từng dụng cụ.
+                </p>
+                <div class="pt-1 flex items-center gap-2">
+                  <button onclick="navigateTo('store', { category: 'Tất cả', skill: null })" class="px-3.5 py-2 rounded-lg bg-swv-primary hover:bg-swv-support text-white text-xs font-bold transition-all shadow-lg">
+                    Khám phá ngay
+                  </button>
+                  <button onclick="navigateTo('workouts')" class="px-2.5 py-2 rounded-lg bg-black/80 border border-swv-border hover:border-swv-support text-white text-[11px] font-medium transition-colors">
+                    Bài tập ➔
+                  </button>
+                </div>
+              </div>
+              <div class="col-span-5 h-32 flex items-center justify-center">
+                ${renderProductArtwork('parallettes', 'w-full h-full drop-shadow-[0_10px_12px_rgba(0,0,0,0.9)]')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Mục tiêu tập luyện (Quick Exercise Guide - Điểm nhấn Flow 1) -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h2 class="font-title text-lg text-white tracking-wide">BÀI TẬP THEO DỤNG CỤ</h2>
+                <p class="text-[11px] text-swv-muted">Chọn kỹ năng mục tiêu để lọc dụng cụ hỗ trợ</p>
+              </div>
+              <button onclick="navigateTo('workouts')" class="text-xs font-bold text-swv-support hover:text-swv-primary">
+                Thư viện ➔
+              </button>
+            </div>
+
+            <div class="grid grid-cols-5 gap-1.5">
+              ${SKILL_GOALS.map(goal => `
+                <button onclick="navigateTo('store', { category: 'Tất cả', skill: '${goal.id}' })" class="group flex flex-col items-center text-center focus:outline-none">
+                  <div class="w-12 h-12 rounded-full bg-swv-surface border border-swv-border group-hover:border-swv-primary group-hover:bg-swv-primary/15 flex items-center justify-center text-white group-hover:text-swv-primary transition-all mb-1.5 shadow">
+                    ${renderSkillIcon(goal.icon)}
+                  </div>
+                  <span class="text-[10px] font-medium text-swv-muted group-hover:text-white leading-tight line-clamp-2">
+                    ${goal.label}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Dụng cụ bán chạy & Bài tập hỗ trợ (Product Cards với badge số lượng bài tập) -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h2 class="font-title text-lg text-white tracking-wide">DỤNG CỤ BÁN CHẠY</h2>
+                <p class="text-[11px] text-swv-muted">Kèm video kỹ thuật chuẩn cộng đồng SWV</p>
+              </div>
+              <button onclick="navigateTo('store', { category: 'Tất cả', skill: null })" class="text-xs font-bold text-swv-primary hover:text-swv-support">
+                Xem thêm ➔
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${bestSellers.map(product => `
+                <div class="bg-swv-surface border border-swv-border hover:border-swv-support rounded-xl overflow-hidden flex flex-col justify-between transition-all group">
+                  <div>
+                    <!-- Khung ảnh 1:1 + Badge số bài tập đi kèm -->
+                    <div onclick="openProductDetail('${product.id}')" class="relative h-32 bg-gradient-to-b from-[#1E1E1E] to-[#121212] p-2 cursor-pointer">
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-swv-primary text-white text-[10px] font-bold shadow z-10">
+                        ${product.exerciseCount} bài tập đi kèm
+                      </span>
+                      <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/80 border border-swv-support text-swv-support text-[9px] font-bold z-10">
+                        ${product.discount}
+                      </span>
+                      ${renderProductArtwork(product.svgType, 'w-full h-full group-hover:scale-105 transition-transform duration-300')}
+                    </div>
+
+                    <!-- Thông tin sản phẩm -->
+                    <div onclick="openProductDetail('${product.id}')" class="p-2.5 pb-1.5 cursor-pointer">
+                      <h3 class="text-xs font-bold text-white line-clamp-1 group-hover:text-swv-support transition-colors">
+                        ${product.name}
+                      </h3>
+                      <p class="text-[10px] text-swv-muted mt-0.5 line-clamp-1">
+                        ${product.specsSummary}
+                      </p>
+                      <div class="flex items-center gap-1 mt-1 text-[10px] text-amber-400">
+                        <span>★ ${product.rating}</span>
+                        <span class="text-swv-muted">(${product.reviews})</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Giá & Nút thêm nhanh -->
+                  <div class="px-2.5 pb-2.5 pt-1 flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-black text-swv-primary leading-none">${formatVND(product.price)}</p>
+                      <p class="text-[10px] text-swv-muted line-through mt-0.5">${formatVND(product.originalPrice)}</p>
+                    </div>
+                    <button onclick="addToCart('${product.id}', '${product.variants[0]}', 1)" title="Thêm nhanh vào giỏ" class="w-8 h-8 rounded-lg bg-swv-primary hover:bg-swv-support text-white flex items-center justify-center font-bold text-base shadow transition-transform active:scale-90">
+                      +
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Banner Gợi ý Combo theo trình độ (Guided Combo - Flow 4 tích hợp) -->
+          <section class="rounded-xl bg-swv-surface border border-swv-border p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-swv-support">Tư vấn lộ trình SWV</span>
+              <span class="text-[10px] text-swv-muted">Tiết kiệm đến 15%</span>
+            </div>
+            <h3 class="font-title text-base text-white mb-2">BẠN ĐANG Ở TRÌNH ĐỘ NÀO?</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="navigateTo('store', { category: 'Tất cả', skill: 'Pull-up / Dip' })" class="p-2 rounded-lg bg-black border border-swv-border hover:border-swv-primary text-left transition-colors">
+                <p class="text-[11px] font-bold text-white">Beginner</p>
+                <p class="text-[9px] text-swv-muted mt-0.5">Nền tảng Pull/Dip</p>
+              </button>
+              <button onclick="navigateTo('store', { category: 'Tất cả', skill: 'Handstand' })" class="p-2 rounded-lg bg-black border border-swv-border hover:border-swv-primary text-left transition-colors">
+                <p class="text-[11px] font-bold text-swv-support">Intermediate</p>
+                <p class="text-[9px] text-swv-muted mt-0.5">Handstand & L-Sit</p>
+              </button>
+              <button onclick="navigateTo('store', { category: 'Tất cả', skill: 'Planche' })" class="p-2 rounded-lg bg-black border border-swv-border hover:border-swv-primary text-left transition-colors">
+                <p class="text-[11px] font-bold text-swv-primary">Pro Athlete</p>
+                <p class="text-[9px] text-swv-muted mt-0.5">Planche & Muscle-up</p>
+              </button>
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    /**
+     * 7. RENDER MÀN HÌNH 2: TRANG CỬA HÀNG & BỘ LỌC BÀI TẬP (STORE & SKILL FILTER)
+     */
+    function renderStoreScreen() {
+      // Lọc sản phẩm theo Danh mục, Kỹ năng mục tiêu, Chất liệu, Từ khóa
+      let filtered = PRODUCTS.filter(p => {
+        const matchCat = state.selectedCategory === 'Tất cả' || p.category === state.selectedCategory;
+        const matchSkill = !state.selectedSkillFilter || p.skills.includes(state.selectedSkillFilter);
+        const matchMat = state.selectedMaterialFilter === 'Tất cả' || p.material.toLowerCase().includes(state.selectedMaterialFilter.toLowerCase());
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchQuery = !q || p.name.toLowerCase().includes(q) || p.skills.some(s => s.toLowerCase().includes(q)) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSkill && matchMat && matchQuery;
+      });
+
+      // Sắp xếp
+      if (state.sortBy === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (state.sortBy === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (state.sortBy === 'exercises') {
+        filtered.sort((a, b) => b.exerciseCount - a.exerciseCount);
+      }
+
+      return `
+        <div class="animate-fade-in">
+          <!-- Sticky Category Tabs (Thanh danh mục dính) -->
+          <div class="sticky top-0 z-20 bg-swv-black/95 backdrop-blur-md border-b border-swv-border px-4 py-2">
+            <div class="flex items-center gap-4 overflow-x-auto no-scrollbar">
+              ${CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                  <button onclick="setStoreCategory('${cat}')" class="whitespace-nowrap pb-1 text-xs font-bold border-b-2 transition-colors ${active ? 'border-swv-primary text-swv-primary' : 'border-transparent text-swv-muted hover:text-white'}">
+                    ${cat}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="px-4 pt-3 space-y-3">
+            <!-- Thanh công cụ Bộ lọc nhanh & Sắp xếp -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="openFilterModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-swv-surface border border-swv-border hover:border-swv-primary text-xs font-bold text-white shrink-0">
+                <svg class="w-3.5 h-3.5 text-swv-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                <span>Bộ lọc</span>
+              </button>
+
+              <select onchange="setStoreSort(this.value)" class="px-2.5 py-1.5 rounded-lg bg-swv-surface border border-swv-border text-xs text-white focus:outline-none focus:border-swv-primary shrink-0">
+                <option value="bestseller" ${state.sortBy === 'bestseller' ? 'selected' : ''}>Bán chạy nhất</option>
+                <option value="exercises" ${state.sortBy === 'exercises' ? 'selected' : ''}>Nhiều bài tập nhất</option>
+                <option value="price-asc" ${state.sortBy === 'price-asc' ? 'selected' : ''}>Giá: Thấp - Cao</option>
+                <option value="price-desc" ${state.sortBy === 'price-desc' ? 'selected' : ''}>Giá: Cao - Thấp</option>
+              </select>
+
+              <!-- Chip lọc nhanh theo kỹ năng -->
+              ${state.selectedSkillFilter ? `
+                <button onclick="setStoreSkill(null)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-swv-primary/20 border border-swv-primary text-swv-primary text-xs font-bold shrink-0">
+                  <span>Mục tiêu: ${state.selectedSkillFilter}</span>
+                  <span>×</span>
+                </button>
+              ` : `
+                <button onclick="openFilterModal()" class="px-2.5 py-1.5 rounded-lg bg-swv-surface border border-swv-border hover:border-swv-support text-xs text-swv-muted hover:text-white shrink-0">
+                  + Mục tiêu tập
+                </button>
+              `}
+
+              ${state.selectedMaterialFilter !== 'Tất cả' ? `
+                <button onclick="setStoreMaterial('Tất cả')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-swv-support/20 border border-swv-support text-swv-support text-xs font-bold shrink-0">
+                  <span>Chất liệu: ${state.selectedMaterialFilter}</span>
+                  <span>×</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <!-- Tiêu đề danh mục & Số lượng kết quả -->
+            <div class="flex items-baseline justify-between">
+              <h1 class="font-title text-xl text-white">
+                ${state.selectedSkillFilter ? `DỤNG CỤ TẬP ${state.selectedSkillFilter.toUpperCase()}` : state.selectedCategory.toUpperCase()}
+              </h1>
+              <span class="text-xs text-swv-muted">${filtered.length} dụng cụ</span>
+            </div>
+
+            <!-- Danh sách sản phẩm hoặc Empty State -->
+            ${filtered.length === 0 ? `
+              <div class="py-12 px-4 text-center bg-swv-surface border border-swv-border rounded-2xl space-y-3">
+                <p class="font-title text-xl text-white">KHÔNG TÌM THẤY DỤNG CỤ PHÙ HỢP</p>
+                <p class="text-xs text-swv-muted">Thử thay đổi bộ lọc mục tiêu tập luyện hoặc từ khóa tìm kiếm của bạn.</p>
+                <button onclick="resetStoreFilters()" class="px-4 py-2 rounded-lg bg-swv-primary hover:bg-swv-support text-white text-xs font-bold">
+                  Xóa tất cả bộ lọc
+                </button>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${filtered.map(product => `
+                  <div class="bg-swv-surface border border-swv-border hover:border-swv-support rounded-xl p-3 flex gap-3 transition-all group">
+                    <!-- Ảnh sản phẩm bên trái -->
+                    <div onclick="openProductDetail('${product.id}')" class="relative w-24 h-24 rounded-lg bg-gradient-to-b from-[#222222] to-[#111111] p-1.5 shrink-0 cursor-pointer flex items-center justify-center">
+                      <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/85 border border-swv-support text-swv-support text-[9px] font-bold">
+                        ${product.exerciseCount} bài
+                      </span>
+                      ${renderProductArtwork(product.svgType, 'w-full h-full group-hover:scale-105 transition-transform')}
+                    </div>
+
+                    <!-- Thông tin & Nhãn kỹ năng hỗ trợ bên phải -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                      <div onclick="openProductDetail('${product.id}')" class="cursor-pointer">
+                        <div class="flex items-start justify-between gap-1">
+                          <h3 class="text-sm font-bold text-white leading-snug group-hover:text-swv-support transition-colors truncate">
+                            ${product.name}
+                          </h3>
+                        </div>
+
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="text-sm font-black text-swv-primary">${formatVND(product.price)}</span>
+                          <span class="text-[11px] text-amber-400 font-medium">★ ${product.rating}</span>
+                          <span class="text-[10px] text-swv-muted">• Tải ${product.maxLoad}kg</span>
+                        </div>
+
+                        <!-- Nhãn kỹ năng / bài tập hỗ trợ trực quan (Highlight Workflow) -->
+                        <div class="mt-1.5 inline-block max-w-full px-2 py-0.5 rounded bg-black border border-swv-border">
+                          <p class="text-[10px] text-swv-muted truncate">
+                            Hỗ trợ: <span class="text-white font-medium">${product.skills.join(', ')}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <!-- Thanh hành động dưới thẻ -->
+                      <div class="mt-2 flex items-center justify-between gap-2">
+                        <button onclick="openWorkoutGuide('${product.id}', '${product.exercises[0].level}', '${product.exercises[0].id}')" class="text-[11px] font-bold text-swv-support hover:text-swv-primary flex items-center gap-1">
+                          <span>▶ Xem ${product.exerciseCount} bài tập</span>
+                        </button>
+                        <button onclick="addToCart('${product.id}', '${product.variants[0]}', 1)" class="w-7 h-7 rounded-lg bg-swv-primary hover:bg-swv-support text-white font-bold flex items-center justify-center shadow transition-transform active:scale-90">
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function setStoreCategory(cat) {
+      state.selectedCategory = cat;
+      renderCurrentScreen();
+    }
+    function setStoreSkill(skill) {
+      state.selectedSkillFilter = skill;
+      renderCurrentScreen();
+    }
+    function setStoreMaterial(mat) {
+      state.selectedMaterialFilter = mat;
+      renderCurrentScreen();
+    }
+    function setStoreSort(val) {
+      state.sortBy = val;
+      renderCurrentScreen();
+    }
+    function resetStoreFilters() {
+      state.selectedCategory = 'Tất cả';
+      state.selectedSkillFilter = null;
+      state.selectedMaterialFilter = 'Tất cả';
+      state.searchQuery = '';
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderCurrentScreen();
+    }
+
+    /**
+     * 8. MODAL MÀN HÌNH 3A: CHI TIẾT DỤNG CỤ & BÀI TẬP PHÙ HỢP (PRODUCT DETAIL & WORKOUTS)
+     */
+    let pdpSelectedVariant = '';
+    let pdpQuantity = 1;
+
+    function openProductDetail(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      document.getElementById('search-dropdown').classList.add('hidden');
+      pdpSelectedVariant = product.variants[0];
+      pdpQuantity = 1;
+
+      renderProductDetailModal(product);
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function renderProductDetailModal(product) {
+      const panel = document.getElementById('modal-panel');
+      panel.innerHTML = `
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-4 py-3 bg-swv-black border-b border-swv-border shrink-0">
+          <button onclick="closeModal()" class="flex items-center gap-1.5 text-xs font-bold text-swv-muted hover:text-white">
+            <span>‹ Quay lại</span>
+          </button>
+          <span class="text-xs font-bold uppercase tracking-wider text-swv-support">Chi tiết dụng cụ</span>
+          <button onclick="closeModal()" class="p-1 text-swv-muted hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Khung trưng bày sản phẩm -->
+          <div class="relative h-44 rounded-xl bg-gradient-to-b from-[#222222] to-[#0D0D0D] border border-swv-border p-3 flex items-center justify-center">
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-swv-primary text-white text-[10px] font-bold">
+              ${product.badgeLevel} GEAR
+            </span>
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-swv-border text-[10px] text-white">
+              Bảo hành 12 tháng
+            </span>
+            ${renderProductArtwork(product.svgType, 'w-full h-full')}
+          </div>
+
+          <!-- Tên, Giá & Đánh giá -->
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-2xl text-white leading-tight">${product.name}</h2>
+            </div>
+            <div class="flex items-center gap-2.5 mt-1">
+              <span class="text-xl font-black text-swv-primary">${formatVND(product.price)}</span>
+              <span class="text-xs text-swv-muted line-through">${formatVND(product.originalPrice)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-swv-primary/20 text-swv-primary text-[10px] font-bold">${product.discount}</span>
+            </div>
+            <p class="text-xs text-swv-muted mt-1 flex items-center gap-1.5">
+              <span class="text-amber-400 font-bold">★ ${product.rating}</span>
+              <span>(${product.reviews} đánh giá thực tế)</span>
+              <span>•</span>
+              <span class="text-white">${product.specsSummary}</span>
+            </p>
+          </div>
+
+          <!-- Thông số kỹ thuật an toàn -->
+          <div class="grid grid-cols-2 gap-2">
+            ${product.specsDetailed.map(sp => `
+              <div class="p-2 rounded-lg bg-black border border-swv-border">
+                <p class="text-[10px] text-swv-muted">${sp.label}</p>
+                <p class="text-xs font-bold text-white mt-0.5">${sp.value}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Chọn biến thể kích thước / mức tạ -->
+          <div>
+            <p class="text-xs font-bold text-white mb-1.5">Chọn phân loại kỹ thuật:</p>
+            <div id="pdp-variants-group" class="flex flex-wrap gap-2">
+              ${product.variants.map(v => `
+                <button onclick="selectPdpVariant('${product.id}', '${v}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${pdpSelectedVariant === v ? 'bg-swv-primary/20 border-swv-primary text-swv-primary' : 'bg-black border-swv-border text-swv-muted hover:text-white'}">
+                  ${v}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- ==================== MỤC BÀI TẬP PHÙ HỢP (SCREEN 3A WORKOUTS) ==================== -->
+          <div class="rounded-xl bg-black border border-swv-border p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-base text-white tracking-wide">
+                BÀI TẬP PHÙ HỢP (${product.exerciseCount} EXERCISES)
+              </h3>
+              <span class="px-2 py-0.5 rounded bg-swv-support/20 text-swv-support text-[10px] font-bold">
+                Chuẩn SWV
+              </span>
+            </div>
+
+            <!-- Danh sách cuộn ngang các video demo bài tập theo cấp độ -->
+            <div class="grid grid-cols-3 gap-2">
+              ${product.exercises.slice(0, 3).map(ex => {
+                const levelColor = ex.level === 'Cơ bản' ? 'text-emerald-400' : (ex.level === 'Trung cấp' ? 'text-swv-support' : 'text-swv-primary');
+                return `
+                  <div onclick="closeModal(); openWorkoutGuide('${product.id}', '${ex.level}', '${ex.id}')" class="rounded-lg bg-swv-surface border border-swv-border hover:border-swv-primary overflow-hidden cursor-pointer group transition-all">
+                    <div class="relative h-16 bg-[#101010]">
+                      ${renderExerciseDemoStage(ex, false)}
+                      <div class="absolute inset-0 bg-black/35 flex items-center justify-center group-hover:bg-black/10 transition-colors">
+                        <span class="w-6 h-6 rounded-full bg-swv-primary/90 text-white flex items-center justify-center text-[10px] shadow">▶</span>
+                      </div>
+                    </div>
+                    <div class="p-1.5">
+                      <p class="text-[10px] font-bold text-white line-clamp-1">${ex.name}</p>
+                      <p class="text-[9px] font-medium ${levelColor} mt-0.5">(${ex.level})</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Link chuyển sang Màn hình 3B: Thư viện bài tập & Tiến trình -->
+            <button onclick="closeModal(); openWorkoutGuide('${product.id}', '${product.exercises[0].level}', '${product.exercises[0].id}')" class="w-full py-2 rounded-lg bg-swv-surface hover:bg-swv-primary/15 border border-swv-border hover:border-swv-primary text-xs font-bold text-swv-support hover:text-swv-primary transition-colors flex items-center justify-center gap-1.5">
+              <span>➔ Xem full hướng dẫn & video tiến trình bài tập</span>
+            </button>
+          </div>
+
+          <!-- Quà tặng Giáo án đính kèm -->
+          <div class="p-2.5 rounded-lg bg-swv-primary/10 border border-swv-primary/40 flex items-center gap-2.5">
+            <span class="text-lg">🎁</span>
+            <div>
+              <p class="text-[11px] font-bold text-white">Tặng kèm miễn phí khi mua:</p>
+              <p class="text-[10px] text-swv-support">${product.bonusPlan}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer CTA -->
+        <div class="p-3 bg-swv-black border-t border-swv-border flex items-center gap-2.5 shrink-0">
+          <!-- Bộ chọn số lượng -->
+          <div class="flex items-center bg-swv-surface border border-swv-border rounded-xl px-2 py-1.5">
+            <button onclick="changePdpQty('${product.id}', -1)" class="w-7 h-7 rounded-lg hover:bg-black text-white font-bold">−</button>
+            <span id="pdp-qty-val" class="w-7 text-center text-xs font-bold text-white">${pdpQuantity}</span>
+            <button onclick="changePdpQty('${product.id}', 1)" class="w-7 h-7 rounded-lg hover:bg-black text-white font-bold">+</button>
+          </div>
+
+          <!-- Nút Thêm vào giỏ hàng -->
+          <button onclick="addToCart('${product.id}', pdpSelectedVariant, pdpQuantity); closeModal();" class="flex-1 py-3 px-4 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold transition-colors shadow-lg cta-glow">
+            Thêm vào giỏ hàng • <span id="pdp-total-price">${formatVND(product.price * pdpQuantity)}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectPdpVariant(productId, variant) {
+      pdpSelectedVariant = variant;
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (product) renderProductDetailModal(product);
+    }
+
+    function changePdpQty(productId, delta) {
+      pdpQuantity = Math.max(1, pdpQuantity + delta);
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (product) {
+        document.getElementById('pdp-qty-val').textContent = pdpQuantity;
+        document.getElementById('pdp-total-price').textContent = formatVND(product.price * pdpQuantity);
+      }
+    }
+
+    /**
+     * 9. MODAL BỘ LỌC NÂNG CAO (FILTER MODAL)
+     */
+    function openFilterModal() {
+      const materials = ['Tất cả', 'Gỗ sồi', 'Thép sơn tĩnh điện', 'Gỗ bạch dương', 'Cao su thiên nhiên', 'Cotton'];
+      const panel = document.getElementById('modal-panel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between px-4 py-3 bg-swv-black border-b border-swv-border">
+          <h3 class="font-title text-lg text-white">BỘ LỌC DỤNG CỤ & KỸ NĂNG</h3>
+          <button onclick="closeModal()" class="text-swv-muted hover:text-white p-1">✕</button>
+        </div>
+        <div class="p-4 space-y-4 overflow-y-auto">
+          <div>
+            <p class="text-xs font-bold text-white mb-2">1. Lọc theo mục tiêu bài tập / kỹ năng:</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="state.selectedSkillFilter = null; openFilterModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${!state.selectedSkillFilter ? 'bg-swv-primary border-swv-primary text-white' : 'bg-black border-swv-border text-swv-muted'}">
+                Tất cả kỹ năng
+              </button>
+              ${SKILL_GOALS.map(g => `
+                <button onclick="state.selectedSkillFilter = '${g.id}'; openFilterModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${state.selectedSkillFilter === g.id ? 'bg-swv-primary border-swv-primary text-white' : 'bg-black border-swv-border text-swv-muted hover:text-white'}">
+                  ${g.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-white mb-2">2. Chất liệu dụng cụ:</p>
+            <div class="flex flex-wrap gap-2">
+              ${materials.map(m => `
+                <button onclick="state.selectedMaterialFilter = '${m}'; openFilterModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${state.selectedMaterialFilter === m ? 'bg-swv-support border-swv-support text-white' : 'bg-black border-swv-border text-swv-muted hover:text-white'}">
+                  ${m}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="p-3 bg-swv-black border-t border-swv-border flex gap-2">
+          <button onclick="resetStoreFilters(); closeModal();" class="w-1/3 py-2.5 rounded-xl bg-swv-surface border border-swv-border text-xs font-bold text-white">
+            Đặt lại
+          </button>
+          <button onclick="closeModal(); renderCurrentScreen();" class="flex-1 py-2.5 rounded-xl bg-swv-primary hover:bg-swv-support text-xs font-bold text-white">
+            Áp dụng bộ lọc
+          </button>
+        </div>
+      `;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modal-backdrop') {
+        closeModal();
+      }
+    }
+
+    /**
+     * 10. RENDER MÀN HÌNH 3B: THƯ VIỆN BÀI TẬP & TIẾN TRÌNH KỸ THUẬT (EXERCISE GUIDE & PROGRESSION)
+     */
+    function openWorkoutGuide(productId, level = null, exerciseId = null) {
+      state.activeTab = 'workouts';
+      state.workoutProductId = productId;
+      const prod = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+      
+      if (level) {
+        state.workoutDifficulty = level;
+      } else if (prod.exercises.length > 0) {
+        state.workoutDifficulty = prod.exercises[0].level;
+      }
+
+      const matchingEx = prod.exercises.filter(e => e.level === state.workoutDifficulty);
+      if (exerciseId) {
+        state.activeExerciseId = exerciseId;
+      } else if (matchingEx.length > 0) {
+        state.activeExerciseId = matchingEx[0].id;
+      } else if (prod.exercises.length > 0) {
+        state.activeExerciseId = prod.exercises[0].id;
+      }
+
+      state.isPlayingDemo = true;
+      updateNavHighlight();
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderWorkoutsScreen() {
+      const currentProduct = PRODUCTS.find(p => p.id === state.workoutProductId) || PRODUCTS[0];
+      const levels = ['Cơ bản', 'Trung cấp', 'Nâng cao'];
+      
+      // Lấy danh sách bài tập theo cấp độ của dụng cụ đang chọn (nếu cấp độ đó trống thì hiện tất cả bài của dụng cụ)
+      let levelExercises = currentProduct.exercises.filter(e => e.level === state.workoutDifficulty);
+      if (levelExercises.length === 0) {
+        levelExercises = currentProduct.exercises;
+      }
+
+      const activeExercise = currentProduct.exercises.find(e => e.id === state.activeExerciseId) || levelExercises[0];
+
+      return `
+        <div class="animate-fade-in px-4 pt-3 space-y-4">
+          <!-- Chọn dụng cụ để xem thư viện bài tập -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-swv-support">Thư viện bài tập chuẩn SWV</span>
+              <span class="text-[10px] text-swv-muted">${currentProduct.exerciseCount} bài tập chuyên sâu</span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${PRODUCTS.map(p => {
+                const isSelected = p.id === currentProduct.id;
+                return `
+                  <button onclick="openWorkoutGuide('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border transition-all ${isSelected ? 'bg-swv-primary border-swv-primary text-white' : 'bg-swv-surface border-swv-border text-swv-muted hover:text-white'}">
+                    ${p.name}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Khung Video Hướng dẫn kỹ thuật động (Interactive Biomechanical Demo Player) -->
+          <div class="rounded-2xl bg-swv-surface border border-swv-border overflow-hidden shadow-xl">
+            <div class="relative h-44 bg-[#0D0D0D]">
+              ${renderExerciseDemoStage(activeExercise, state.isPlayingDemo)}
+              
+              <!-- Nhãn trạng thái & Cấp độ -->
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-swv-primary text-white text-[10px] font-bold uppercase">
+                  ${activeExercise.level}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-black/80 border border-swv-border text-[10px] text-white font-medium">
+                  ${activeExercise.setsReps}
+                </span>
+              </div>
+
+              <!-- Nút Play / Pause mô phỏng kỹ thuật -->
+              <button onclick="toggleDemoPlay()" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/85 hover:bg-swv-primary border border-swv-border text-[11px] font-bold text-white flex items-center gap-1 transition-colors">
+                <span>${state.isPlayingDemo ? '⏸ Tạm dừng' : '▶ Phát kỹ thuật'}</span>
+              </button>
+            </div>
+
+            <!-- Hướng dẫn kỹ thuật & Đồng hồ đếm giờ nghỉ (Rest Timer) -->
+            <div class="p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="font-title text-xl text-white leading-tight">${activeExercise.name}</h2>
+                  <p class="text-[11px] text-swv-support mt-0.5">Nhóm cơ chính: ${activeExercise.muscles}</p>
+                </div>
+                <!-- Bộ đếm giờ nghỉ giữa hiệp -->
+                <button onclick="startRestTimer(${activeExercise.restSeconds})" class="px-2.5 py-1.5 rounded-lg bg-black border border-swv-border hover:border-swv-primary text-right shrink-0 transition-colors">
+                  <p class="text-[9px] text-swv-muted uppercase">Nghỉ giữa hiệp</p>
+                  <p id="rest-timer-display" class="text-xs font-black text-swv-primary">
+                    ${state.restTimerSeconds > 0 ? `⏱ ${state.restTimerSeconds}s` : `▶ ${activeExercise.restSeconds}s`}
+                  </p>
+                </button>
+              </div>
+
+              <!-- Các điểm lưu ý Form chuẩn -->
+              <div class="p-2.5 rounded-xl bg-black border border-swv-border space-y-1.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-swv-muted">Checklist kỹ thuật chuẩn SWV:</p>
+                ${activeExercise.cues.map((cue, idx) => `
+                  <div class="flex items-start gap-2 text-xs text-white/90">
+                    <span class="text-swv-primary font-bold">${idx + 1}.</span>
+                    <p class="leading-snug text-[11px]">${cue}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Thanh phân chia Cấp độ: Cơ bản (Beginner) | Trung cấp | Nâng cao (Pro) -->
+          <div>
+            <div class="grid grid-cols-3 border-b border-swv-border mb-3">
+              ${levels.map(lvl => {
+                const isCurrentLvl = state.workoutDifficulty === lvl;
+                const labelEn = lvl === 'Cơ bản' ? 'Beginner' : (lvl === 'Trung cấp' ? 'Intermediate' : 'Pro');
+                return `
+                  <button onclick="setWorkoutDifficulty('${lvl}')" class="pb-2 text-center border-b-2 transition-colors ${isCurrentLvl ? 'border-swv-primary text-swv-primary' : 'border-transparent text-swv-muted hover:text-white'}">
+                    <p class="text-xs font-bold">${lvl}</p>
+                    <p class="text-[9px] opacity-80">(${labelEn})</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Danh sách bài tập theo tiến trình -->
+            <div class="space-y-2">
+              ${levelExercises.map((ex, index) => {
+                const isSelected = ex.id === activeExercise.id;
+                return `
+                  <div onclick="selectWorkoutExercise('${ex.id}')" class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-3 transition-all ${isSelected ? 'bg-swv-primary/15 border-swv-primary' : 'bg-swv-surface border-swv-border hover:border-swv-support'}">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-lg bg-black border border-swv-border flex items-center justify-center shrink-0">
+                        <span class="text-xs font-black ${isSelected ? 'text-swv-primary' : 'text-white'}">▶</span>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${index + 1}. ${ex.name}</p>
+                        <p class="text-[11px] text-swv-muted mt-0.5">${ex.setsReps} • Nghỉ ${ex.restSeconds}s</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-1 rounded bg-black text-[10px] font-bold ${isSelected ? 'text-swv-primary' : 'text-swv-muted'} shrink-0">
+                      ${isSelected ? 'Đang xem' : 'Chọn'}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- CTA Chốt đơn dụng cụ tương ứng (Nối tiếp Flow sang Giỏ hàng) -->
+          <div class="rounded-xl bg-swv-surface border border-swv-border p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-swv-muted flex items-center gap-1">📄 Tải giáo án PDF chi tiết khi mua dụng cụ</span>
+              <span class="text-swv-support font-bold">Miễn phí</span>
+            </div>
+            <button onclick="addToCart('${currentProduct.id}', '${currentProduct.variants[0]}', 1)" class="w-full py-3 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold transition-colors shadow-lg">
+              Mua dụng cụ tập bài này • ${formatVND(currentProduct.price)}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setWorkoutDifficulty(lvl) {
+      state.workoutDifficulty = lvl;
+      const currentProduct = PRODUCTS.find(p => p.id === state.workoutProductId) || PRODUCTS[0];
+      const list = currentProduct.exercises.filter(e => e.level === lvl);
+      if (list.length > 0) {
+        state.activeExerciseId = list[0].id;
+      }
+      renderCurrentScreen();
+    }
+
+    function selectWorkoutExercise(exId) {
+      state.activeExerciseId = exId;
+      state.isPlayingDemo = true;
+      renderCurrentScreen();
+    }
+
+    function toggleDemoPlay() {
+      state.isPlayingDemo = !state.isPlayingDemo;
+      renderCurrentScreen();
+    }
+
+    function startRestTimer(seconds) {
+      if (state.restTimerInterval) clearInterval(state.restTimerInterval);
+      state.restTimerSeconds = seconds;
+      const display = document.getElementById('rest-timer-display');
+      if (display) display.textContent = `⏱ ${state.restTimerSeconds}s`;
+
+      state.restTimerInterval = setInterval(() => {
+        state.restTimerSeconds--;
+        const el = document.getElementById('rest-timer-display');
+        if (state.restTimerSeconds <= 0) {
+          clearInterval(state.restTimerInterval);
+          state.restTimerSeconds = 0;
+          if (el) el.textContent = `✅ Xong hiệp!`;
+        } else if (el) {
+          el.textContent = `⏱ ${state.restTimerSeconds}s`;
+        }
+      }, 1000);
+    }
+
+    /**
+     * 11. QUẢN LÝ GIỎ HÀNG, MINI-CART TOAST & THANH TOÁN (SCREEN 4)
+     */
+    let toastTimeout = null;
+
+    function addToCart(productId, variant, qty = 1) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = state.cart.find(item => item.productId === productId && item.variant === variant);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        state.cart.push({ productId, variant, quantity: qty });
+      }
+
+      updateCartBadges();
+      showMiniCartToast(product, qty);
+
+      if (state.activeTab === 'cart') {
+        renderCurrentScreen();
+      }
+    }
+
+    function showMiniCartToast(product, qty) {
+      const toast = document.getElementById('mini-cart-toast');
+      document.getElementById('toast-item-title').textContent = `Đã thêm vào giỏ: ${qty} ${product.name}`;
+      document.getElementById('toast-bonus-text').textContent = `🎁 + Tặng kèm: ${product.bonusPlan}`;
+      document.getElementById('toast-cart-total').innerHTML = `Tạm tính: <strong class="text-white">${formatVND(getCartSubtotal())}</strong>`;
+
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 5000);
+    }
+
+    function hideMiniCartToast() {
+      document.getElementById('mini-cart-toast').classList.add('hidden');
+    }
+
+    function updateCartItemQty(index, delta) {
+      if (!state.cart[index]) return;
+      state.cart[index].quantity += delta;
+      if (state.cart[index].quantity <= 0) {
+        state.cart.splice(index, 1);
+      }
+      updateCartBadges();
+      renderCurrentScreen();
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('promo-input');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (code === 'SWV20' || code === 'STREETWORKOUT') {
+        state.promoCode = code;
+        state.promoApplied = true;
+      } else {
+        state.promoCode = code;
+        state.promoApplied = false;
+      }
+      renderCurrentScreen();
+    }
+
+    function renderCartScreen() {
+      // Màn hình Xác nhận đặt hàng thành công
+      if (state.checkoutStep === 'success') {
+        return `
+          <div class="animate-fade-in px-4 pt-8 pb-6 text-center space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-swv-primary/20 border-2 border-swv-primary flex items-center justify-center mx-auto shadow-lg">
+              <svg class="w-8 h-8 text-swv-primary" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded bg-swv-support/20 text-swv-support text-[10px] font-bold uppercase">Đặt hàng thành công</span>
+              <h1 class="font-title text-2xl text-white mt-2">CẢM ƠN ĐỒNG ĐỘI SWV!</h1>
+              <p class="text-xs text-swv-muted mt-1">Mã đơn hàng: <strong class="text-white">#${state.lastOrderCode}</strong></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-swv-surface border border-swv-border text-left space-y-2.5">
+              <p class="text-xs font-bold text-white">🎁 Quà tặng Giáo án đã mở khóa:</p>
+              <p class="text-xs text-swv-support leading-relaxed">
+                Toàn bộ Ebook & Video giáo án tập luyện 4 tuần đi kèm dụng cụ đã sẵn sàng trong mục <strong>Bài tập</strong> của bạn!
+              </p>
+              ${(() => { const o = state.lastOrder; if (!o) return ''; const payTxt = { cod: 'Thanh toán khi nhận hàng', vietqr: 'Chuyển khoản VietQR', momo: 'Ví MoMo', zalopay: 'ZaloPay' }[o.pay];
+                const transfer = o.pay === 'vietqr' ? `<div class="p-2.5 rounded-lg bg-black border border-dashed border-swv-support/60 text-[11px] text-swv-muted leading-relaxed">Vui lòng chuyển <strong class="text-swv-primary">${formatVND(o.total)}</strong> với nội dung <strong class="text-white">${o.code}</strong>. Đơn được giữ 24 giờ, giáo án mở khóa sau khi SWV xác nhận thanh toán.</div>` : '';
+                return `<div class="pt-2 border-t border-swv-border space-y-1.5 text-xs">
+                  <div class="flex justify-between gap-3"><span class="text-swv-muted shrink-0">Người nhận:</span><span class="text-white text-right">${o.name} · ${o.phone}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-swv-muted shrink-0">Địa chỉ:</span><span class="text-white text-right">${o.address}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-swv-muted shrink-0">Sản phẩm:</span><span class="text-white text-right">${o.items.join('; ')}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-swv-muted shrink-0">Thanh toán:</span><span class="text-white text-right">${payTxt} · ${formatVND(o.total)}</span></div>
+                  <div class="flex justify-between gap-3"><span class="text-swv-muted shrink-0">Dự kiến giao:</span><span class="text-white font-bold text-right">${o.eta}</span></div>
+                  ${transfer}</div>`; })()}
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+              <button onclick="state.checkoutStep = 'cart'; navigateTo('workouts')" class="w-full py-3 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold">
+                Mở giáo án tập luyện ngay ➔
+              </button>
+              <button onclick="state.checkoutStep = 'cart'; navigateTo('home')" class="w-full py-2.5 rounded-xl bg-swv-surface border border-swv-border text-white text-xs font-bold">
+                Về Trang chủ SWV
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Giỏ hàng trống
+      if (state.cart.length === 0) {
+        return `
+          <div class="animate-fade-in px-4 pt-12 text-center space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-swv-surface border border-swv-border flex items-center justify-center mx-auto text-swv-muted">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+              </svg>
+            </div>
+            <h2 class="font-title text-xl text-white">GIỎ HÀNG CỦA BẠN ĐANG TRỐNG</h2>
+            <p class="text-xs text-swv-muted max-w-xs mx-auto">
+              Chọn ngay dụng cụ Street Workout chuẩn thi đấu để nhận trọn bộ giáo án tập luyện đi kèm!
+            </p>
+            <button onclick="navigateTo('store')" class="px-5 py-3 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold">
+              Khám phá cửa hàng SWV
+            </button>
+          </div>
+        `;
+      }
+
+      const subtotal = getCartSubtotal();
+      const discountAmount = state.promoApplied ? Math.round(subtotal * 0.2) : 0;
+      const shippingFee = subtotal >= 500000 ? 0 : 30000;
+      const finalTotal = subtotal - discountAmount + shippingFee;
+
+      // Phụ kiện gợi ý tập kèm (Cross-sell)
+      const crossSellProducts = PRODUCTS.filter(p => !state.cart.some(c => c.productId === p.id)).slice(0, 2);
+
+      // Màn hình Thanh toán một trang (One-page Checkout)
+      if (state.checkoutStep === 'checkout') {
+        return `
+          <div class="animate-fade-in px-4 pt-3 space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="state.checkoutStep = 'cart'; renderCurrentScreen()" class="text-xs font-bold text-swv-muted hover:text-white">
+                ‹ Quay lại giỏ hàng
+              </button>
+              <span class="font-title text-base text-white">THANH TOÁN ĐƠN HÀNG</span>
+              <span class="w-12"></span>
+            </div>
+
+            <form onsubmit="submitOrder(event)" class="space-y-3.5">
+              <!-- Thông tin giao hàng -->
+              <div class="p-3.5 rounded-xl bg-swv-surface border border-swv-border space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-swv-support">1. Thông tin nhận hàng</h3>
+                <input name="name" required autocomplete="name" type="text" placeholder="Họ và tên người nhận *" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+                <input name="phone" required autocomplete="tel" inputmode="tel" type="tel" pattern="(0|\+84)[35789][0-9 ]{8,10}" title="Số điện thoại Việt Nam, ví dụ 0905 123 456" placeholder="Số điện thoại (VD: 0905 123 456) *" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+                <select name="province" required class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white focus:outline-none focus:border-swv-primary">
+                  <option value="">Tỉnh / Thành phố *</option>
+                  <option>Đà Nẵng</option><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Hải Phòng</option><option>Cần Thơ</option><option>Huế</option><option>Khánh Hòa</option><option>Tỉnh/Thành phố khác</option>
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                  <input name="district" required type="text" placeholder="Quận / Huyện *" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+                  <input name="ward" required type="text" placeholder="Phường / Xã *" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+                </div>
+                <input name="street" required autocomplete="street-address" type="text" placeholder="Số nhà, tên đường *" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+                <input name="note" type="text" placeholder="Ghi chú cho shipper (không bắt buộc)" class="w-full px-3 py-2.5 rounded-lg bg-black border border-swv-border text-xs text-white placeholder-swv-muted focus:outline-none focus:border-swv-primary"/>
+              </div>
+
+              <!-- Phương thức thanh toán -->
+              <div class="p-3.5 rounded-xl bg-swv-surface border border-swv-border space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-swv-support">2. Phương thức thanh toán</h3>
+                ${[['cod','Thanh toán khi nhận hàng (COD)','Kiểm tra dụng cụ trước khi thanh toán'],['vietqr','Chuyển khoản VietQR','Quét mã bằng app ngân hàng, xác nhận trong 1-5 phút'],['momo','Ví MoMo','Thanh toán qua ứng dụng MoMo'],['zalopay','ZaloPay','Thanh toán qua ứng dụng ZaloPay']].map((m,i)=>`
+                <label class="pay-opt flex items-center gap-2.5 p-2.5 rounded-lg bg-black border ${i===0?'border-swv-primary':'border-swv-border'} cursor-pointer">
+                  <input type="radio" name="pay" value="${m[0]}" ${i===0?'checked':''} onchange="onPayChange(this)" class="accent-[#fb4403]"/>
+                  <div><p class="text-xs font-bold text-white">${m[1]}</p><p class="text-[10px] text-swv-muted">${m[2]}</p></div>
+                </label>`).join('')}
+                <div id="pay-hint" class="hidden p-2.5 rounded-lg bg-black border border-dashed border-swv-support/60 text-[11px] text-swv-muted leading-relaxed"></div>
+              </div>
+
+              <!-- Tóm tắt thanh toán -->
+              <div class="p-3.5 rounded-xl bg-swv-surface border border-swv-border space-y-1.5 text-xs">
+                <div class="flex justify-between text-swv-muted">
+                  <span>Tạm tính (${state.cart.reduce((s, i) => s + i.quantity, 0)} sản phẩm):</span>
+                  <span class="text-white">${formatVND(subtotal)}</span>
+                </div>
+                ${discountAmount > 0 ? `
+                  <div class="flex justify-between text-emerald-400">
+                    <span>Mã giảm giá (${state.promoCode} -20%):</span>
+                    <span>-${formatVND(discountAmount)}</span>
+                  </div>
+                ` : ''}
+                <div class="flex justify-between text-swv-muted">
+                  <span>Phí vận chuyển toàn quốc:</span>
+                  <span class="text-white">${shippingFee === 0 ? 'Miễn phí' : formatVND(shippingFee)}</span>
+                </div>
+                <div class="pt-2 border-t border-swv-border flex justify-between items-baseline">
+                  <span class="font-bold text-white">Tổng thanh toán:</span>
+                  <span class="text-lg font-black text-swv-primary">${formatVND(finalTotal)}</span>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold uppercase tracking-wider shadow-lg cta-glow">
+                Hoàn tất đặt hàng • ${formatVND(finalTotal)}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      // Màn hình Giỏ hàng & Quà tặng giáo án (Cart View)
+      return `
+        <div class="animate-fade-in px-4 pt-3 space-y-4">
+          <div class="flex items-center justify-between">
+            <h1 class="font-title text-xl text-white">GIỎ HÀNG & GIÁO ÁN KÈM THEO</h1>
+            <span class="text-xs text-swv-muted">${state.cart.reduce((s, i) => s + i.quantity, 0)} sản phẩm</span>
+          </div>
+
+          <!-- Thanh tiến trình Freeship -->
+          <div class="p-2.5 rounded-xl bg-swv-surface border border-swv-border">
+            <p class="text-[11px] text-white mb-1.5">
+              ${subtotal >= 500000 
+                ? '🎉 Chúc mừng! Đơn hàng của bạn được <strong class="text-swv-primary">MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc.' 
+                : `Mua thêm <strong class="text-swv-primary">${formatVND(500000 - subtotal)}</strong> để được Miễn phí vận chuyển!`}
+            </p>
+            <div class="w-full h-1.5 rounded-full bg-black overflow-hidden">
+              <div class="h-full bg-swv-primary transition-all duration-300" style="width: ${Math.min(100, Math.round((subtotal / 500000) * 100))}%"></div>
+            </div>
+          </div>
+
+          <!-- Danh sách sản phẩm trong giỏ + Quà tặng giáo án từng món -->
+          <div class="space-y-2.5">
+            ${state.cart.map((item, idx) => {
+              const product = PRODUCTS.find(p => p.id === item.productId);
+              if (!product) return '';
+              return `
+                <div class="p-3 rounded-xl bg-swv-surface border border-swv-border space-y-2.5">
+                  <div class="flex gap-3">
+                    <div class="w-16 h-16 rounded-lg bg-black p-1.5 shrink-0">
+                      ${renderProductArtwork(product.svgType)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h3 class="text-xs font-bold text-white truncate">${product.name}</h3>
+                      <p class="text-[10px] text-swv-muted mt-0.5">Phân loại: ${item.variant}</p>
+                      <div class="flex items-center justify-between mt-2">
+                        <span class="text-sm font-black text-swv-primary">${formatVND(product.price * item.quantity)}</span>
+                        <div class="flex items-center bg-black border border-swv-border rounded-lg">
+                          <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 text-xs font-bold text-white hover:text-swv-primary">−</button>
+                          <span class="px-2 text-xs font-bold text-white">${item.quantity}</span>
+                          <button onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 text-xs font-bold text-white hover:text-swv-primary">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Quà tặng giáo án tự động mở khóa -->
+                  <div class="px-2.5 py-1.5 rounded-lg bg-swv-primary/10 border border-swv-primary/30 flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-swv-support font-medium truncate">🎁 Tặng kèm: ${product.bonusPlan}</span>
+                    <span class="text-[9px] font-bold text-emerald-400 shrink-0">MIỄN PHÍ</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Cross-sell: Thường được tập kèm -->
+          ${crossSellProducts.length > 0 ? `
+            <div class="space-y-2">
+              <p class="text-xs font-bold text-white">Phụ kiện thường được tập kèm:</p>
+              <div class="grid grid-cols-2 gap-2">
+                ${crossSellProducts.map(cp => `
+                  <div class="p-2 rounded-xl bg-swv-surface border border-swv-border flex items-center gap-2">
+                    <div class="w-10 h-10 rounded bg-black p-1 shrink-0">${renderProductArtwork(cp.svgType)}</div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[10px] font-bold text-white truncate">${cp.name}</p>
+                      <p class="text-[10px] font-bold text-swv-primary">${formatVND(cp.price)}</p>
+                    </div>
+                    <button onclick="addToCart('${cp.id}', '${cp.variants[0]}', 1)" class="w-6 h-6 rounded bg-swv-primary hover:bg-swv-support text-white text-xs font-bold shrink-0">+</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Mã ưu đãi SWV20 -->
+          <div class="p-3 rounded-xl bg-swv-surface border border-swv-border space-y-2">
+            <div class="flex gap-2">
+              <input id="promo-input" type="text" value="${state.promoCode}" placeholder="Nhập mã giảm giá (Thử: SWV20)" class="flex-1 px-3 py-2 rounded-lg bg-black border border-swv-border text-xs text-white uppercase focus:outline-none focus:border-swv-primary"/>
+              <button onclick="applyPromoCode()" class="px-3.5 py-2 rounded-lg bg-black border border-swv-primary text-swv-primary hover:bg-swv-primary hover:text-white text-xs font-bold transition-colors">
+                Áp dụng
+              </button>
+            </div>
+            ${state.promoApplied ? `<p class="text-[11px] text-emerald-400">✓ Đã áp dụng mã SWV20 giảm 20% tổng giá trị dụng cụ!</p>` : ''}
+            ${state.promoCode && !state.promoApplied ? `<p class="text-[11px] text-red-400">Mã không hợp lệ. Gợi ý: nhập <strong>SWV20</strong> để giảm 20%.</p>` : ''}
+          </div>
+
+          <!-- Tổng kết & Nút Tiến hành đặt hàng -->
+          <div class="p-3.5 rounded-xl bg-swv-surface border border-swv-border space-y-2">
+            <div class="flex justify-between text-xs text-swv-muted">
+              <span>Tạm tính:</span>
+              <span class="text-white">${formatVND(subtotal)}</span>
+            </div>
+            ${discountAmount > 0 ? `
+              <div class="flex justify-between text-xs text-emerald-400">
+                <span>Giảm giá ưu đãi (20%):</span>
+                <span>-${formatVND(discountAmount)}</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between text-xs text-swv-muted">
+              <span>Phí giao hàng:</span>
+              <span class="text-white">${shippingFee === 0 ? 'Miễn phí' : formatVND(shippingFee)}</span>
+            </div>
+            <div class="pt-2 border-t border-swv-border flex justify-between items-center">
+              <span class="text-xs font-bold text-white">Tổng thanh toán:</span>
+              <span class="text-lg font-black text-swv-primary">${formatVND(finalTotal)}</span>
+            </div>
+            <button onclick="state.checkoutStep = 'checkout'; renderCurrentScreen(); window.scrollTo({top:0, behavior:'smooth'})" class="w-full mt-1 py-3.5 rounded-xl bg-swv-primary hover:bg-swv-support text-white text-xs font-bold uppercase tracking-wider shadow-lg">
+              Tiến hành đặt hàng ➔
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function onPayChange(el) {
+      document.querySelectorAll('.pay-opt').forEach(l => { l.classList.toggle('border-swv-primary', l.contains(el)); l.classList.toggle('border-swv-border', !l.contains(el)); });
+      const hint = document.getElementById('pay-hint');
+      const msg = { cod: '', vietqr: 'Sau khi đặt hàng, bạn sẽ nhận thông tin chuyển khoản và nội dung CK là mã đơn hàng. Đơn được giữ trong 24 giờ.', momo: 'Sau khi đặt hàng, ứng dụng MoMo sẽ mở để bạn xác nhận thanh toán.', zalopay: 'Sau khi đặt hàng, ứng dụng ZaloPay sẽ mở để bạn xác nhận thanh toán.' }[el.value];
+      hint.textContent = msg; hint.classList.toggle('hidden', !msg);
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const subtotal = getCartSubtotal();
+      const discount = state.promoApplied ? Math.round(subtotal * 0.2) : 0;
+      const ship = subtotal >= 500000 ? 0 : 30000;
+      const days = ['Đà Nẵng','Hà Nội','TP. Hồ Chí Minh'].includes(f.get('province')) ? [2, 3] : [3, 6];
+      const fmt = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' }); };
+      state.lastOrder = {
+        code: 'SWV' + Math.floor(100000 + Math.random() * 900000),
+        name: f.get('name'), phone: f.get('phone'), pay: f.get('pay'),
+        address: [f.get('street'), f.get('ward'), f.get('district'), f.get('province')].join(', '),
+        total: subtotal - discount + ship,
+        items: state.cart.map(i => (PRODUCTS.find(p => p.id === i.productId) || {}).name + ' ×' + i.quantity),
+        eta: fmt(days[0]) + ' – ' + fmt(days[1])
+      };
+      state.lastOrderCode = state.lastOrder.code;
+      state.cart = [];
+      state.promoApplied = false;
+      state.promoCode = '';
+      state.checkoutStep = 'success';
+      updateCartBadges();
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 12. ĐIỀU PHỐI RENDER MÀN HÌNH HIỆN TẠI & KHỞI CHẠY ỨNG DỤNG
+     */
+    function renderCurrentScreen() {
+      const container = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'home':
+          container.innerHTML = renderHomeScreen();
+          break;
+        case 'store':
+          container.innerHTML = renderStoreScreen();
+          break;
+        case 'workouts':
+          container.innerHTML = renderWorkoutsScreen();
+          break;
+        case 'cart':
+          container.innerHTML = renderCartScreen();
+          break;
+        default:
+          container.innerHTML = renderHomeScreen();
+      }
+    }
+
+    window.onload = function () {
+      try { const c = JSON.parse(localStorage.getItem("swv_cart") || "[]"); if (Array.isArray(c)) state.cart = c.filter(i => PRODUCTS.some(p => p.id === i.productId)); } catch (e) {}
+      updateCartBadges();
+      updateNavHighlight();
+      renderCurrentScreen();
+    };
+  </script>
+</body>
+</html>
